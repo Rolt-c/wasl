@@ -75,7 +75,7 @@ Tables: `Nodes`, `Edges`, `ModeParameters`, `CargoTypes`, `Scenarios`, `SavedPla
 
 ```bash
 cd web
-python -m http.server 8765      # then open http://localhost:8765
+python tools/serve.py           # then open http://localhost:8765
 ```
 
 **API** (needs the .NET 8 SDK and SQL Server LocalDB, which comes with Visual Studio)
