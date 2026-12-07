@@ -52,7 +52,7 @@ input[type=range]{width:100%;accent-color:var(--mg);min-height:32px;margin:0}
 /* map */
 .legend{position:absolute;inset-inline-start:12px;bottom:12px;background:var(--pan);border:1px solid var(--ln);border-radius:10px;padding:8px 12px;font-size:13px;display:grid;gap:2px;line-height:1.5}
 .legend i{display:inline-block;width:24px;height:0;border-top:3px solid;vertical-align:middle;margin-inline-end:8px}
-.mhint{position:absolute;inset-inline-end:12px;top:12px;background:var(--pan);border:1px solid var(--ln);border-radius:999px;padding:4px 12px;font-size:13px;color:var(--mut)}
+.mhint{position:absolute;inset-inline-end:12px;top:64px;background:var(--pan);border:1px solid var(--ln);border-radius:999px;padding:4px 12px;font-size:13px;color:var(--mut)}
 @media(max-width:560px){.mhint{display:none}.legend{position:static;display:flex;flex-wrap:wrap;gap:4px 14px;border:0;border-top:1px solid var(--ln);border-radius:0;font-size:12px;padding:8px 10px}.legend i{width:16px;margin-inline-end:5px}}
 #map text{font-family:Overpass,"IBM Plex Sans Arabic",sans-serif;paint-order:stroke;stroke:var(--land);stroke-linejoin:round;fill:var(--ink);font-weight:600}
 #map .gr{stroke:var(--br);opacity:.14;vector-effect:non-scaling-stroke}
@@ -74,6 +74,12 @@ input[type=range]{width:100%;accent-color:var(--mg);min-height:32px;margin:0}
 .pop b{display:block;font-size:15px;margin-bottom:4px}
 .pop dl{display:grid;grid-template-columns:auto auto;gap:2px 14px;margin:6px 0 0}
 .pop dt{color:var(--mut)}.pop dd{margin:0;text-align:end}
+
+input[type=search]{width:100%;min-height:44px;font-size:16px;border:1px solid var(--ln);border-radius:10px;background:var(--bg);padding:8px 12px;color:var(--ink)}
+.mapbtn{position:absolute;inset-inline-end:12px;top:12px;z-index:3;min-height:44px;padding:0 14px;border-radius:999px;border:1px solid var(--ink);background:var(--pan);font-weight:600;cursor:pointer}
+.mapw>.real.real{position:absolute;inset:0;z-index:2;width:auto;height:auto}
+.real .maplibregl-ctrl-attrib{font-size:11px}
+@media(max-width:560px){.mapw>.real.real{bottom:auto;aspect-ratio:888/756}}
 
 /* results */
 .res{max-width:1400px;margin:auto;padding:4px max(4vw,16px) 32px;display:grid;gap:16px}

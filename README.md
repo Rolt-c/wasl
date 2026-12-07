@@ -1,6 +1,6 @@
 # Wasl — multimodal freight route planner for Saudi Arabia
 
-**Wasl** (وصل, "connection") compares truck, rail and sea routes between Saudi seaports, Riyadh Dry Port, a logistics zone and major cities, and ranks them by **time, cost and CO₂**. You can switch on disruption scenarios (Red Sea closure, rail outage, port congestion) or the planned **Saudi Landbridge** and watch every route re-plan.
+**Wasl** (وصل, "connection") compares truck, rail and sea routes between Saudi seaports, dry ports, logistics zones and major cities, and ranks them by **time, cost and CO₂**. You can switch on disruption scenarios (Red Sea closure, rail outage, port congestion) or the planned **Saudi Landbridge** and watch every route re-plan.
 
 **Live:** https://rolt-c.github.io/wasl/
 
@@ -12,7 +12,8 @@ Saudi Arabia is joining its seaports, dry ports, rail and logistics zones into o
 
 ## Features
 
-- Custom survey-chart map of the network (no tile service needed), with the chosen route animated in magenta
+- Custom survey-chart map of the network (works offline), with the chosen route animated in magenta, plus an optional **Real map** view on OpenFreeMap tiles (MapLibre GL JS)
+- 26 places: 8 seaports, 3 dry ports (Riyadh, Sudair, Al-Kharj), 5 logistics zones (incl. Al-Khumrah, SPARK, Oxagon) and 10 cities, with a search box
 - Fastest, cheapest and lowest-CO₂ routes, merged into one card when they are the same route
 - Comparison with trucking the whole way, plus a one-sentence finding ("Rail saves SAR 56,917 and 67% CO₂…")
 - Route ledger: port dwell, every leg, totals; tap a leg on the map for its details
@@ -20,7 +21,7 @@ Saudi Arabia is joining its seaports, dry ports, rail and logistics zones into o
 - **Scenario compare**: the same trip with and without any scenario, side by side
 - Cargo rules: reefer (dwell warning), dangerous goods, out-of-gauge (no rail)
 - Close any node from the map; editable model assumptions with live re-planning
-- **Arabic / English** with full right-to-left layout
+- **Arabic / English** with full right-to-left layout, and a light / dark / auto theme switch
 - Shareable URL (`#from=JED&to=DMM&teu=20&sc=landbridge`), copy summary, PNG export, print to PDF
 - Works offline from the in-browser engine; uses the ASP.NET Core API when one is configured
 
@@ -30,7 +31,7 @@ Saudi Arabia is joining its seaports, dry ports, rail and logistics zones into o
 web/                    Static site (GitHub Pages)
   index.html, css/, js/
     routing.js          In-browser routing engine (same rules as Wasl.Routing)
-    map.js, ui.js, i18n.js, api.js
+    map.js, realmap.js, ui.js, i18n.js, api.js
   data/network.json     Generated network (nodes, edges, modes, cargo, scenarios)
   data/basemap.json     Simplified outlines for the map
 data/network.source.json  Hand-edited source of the network
@@ -54,7 +55,7 @@ Dijkstra's shortest path over **states** `(node, arrival mode)` rather than plai
 - **Pareto set**: 21 runs on a weighted sum of normalised time and cost, then remove any route that another beats on both
 - Consecutive steps in the same mode are merged into legs; identical routes share one card
 
-C#: `PriorityQueue<string, double>`. JavaScript: a small binary heap. Both are O((V + E) log V) per run on a graph of 20 nodes and 44 corridors.
+C#: `PriorityQueue<string, double>`. JavaScript: a small binary heap. Both are O((V + E) log V) per run on a graph of 26 nodes and 57 corridors.
 
 ## API
 

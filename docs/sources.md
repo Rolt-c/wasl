@@ -7,14 +7,15 @@ Every number in `data/network.source.json`, with where it came from. **A** = ass
 |---|---|---|---|
 | Port, dry port, zone and city coordinates | lon/lat to ~0.05° | Approximate positions read from public maps (OpenStreetMap) | A — replace with exact OSM node coordinates |
 | Riyadh Integrated Logistics Zone | 46.70, 24.96 | Approximate, near King Khalid International Airport | A |
-| Node list | 8 seaports, 1 dry port, 1 logistics zone, 10 cities | Chosen for coverage, not a complete list of Saudi facilities | A |
+| Sudair and Al-Kharj dry ports; Al-Khumrah, Dammam Logistics Park, SPARK, Oxagon | Approximate positions from public maps | A |
+| Node list | 8 seaports, 3 dry ports, 5 logistics zones, 10 cities | Chosen for coverage, not a complete list of Saudi facilities | A |
 
 ## Corridors (edges)
 | Item | Source | Flag |
 |---|---|---|
 | Road links | Main intercity highways, simplified to straight segments with a few waypoints | A |
-| Rail: Dammam–Hofuf–Riyadh (east line), Riyadh–Qassim–Hail–Al Jouf and Ras Al-Khair–Qassim (north line) | Public route maps of the Saudi rail network, simplified | A — replace with OSM `railway=rail` geometry |
-| Landbridge (Jeddah–Riyadh, Dammam–Jubail) | Marked **planned**; only used when the Landbridge scenario is on | A — planned alignment is not public in detail |
+| Rail: Dammam–Hofuf–Al-Kharj–Riyadh (east line), Riyadh–Sudair–Qassim–Hail–Al Jouf and Ras Al-Khair–Sudair (north line) | Public route maps of the Saudi rail network, simplified | A — replace with OSM `railway=rail` geometry |
+| Landbridge (Jeddah–Al-Khumrah–Riyadh, Dammam–Jubail) | Marked **planned**; only used when the Landbridge scenario is on | A — planned alignment is not public in detail |
 | Sea lanes | Coastal shipping plus the route around the peninsula via Bab el-Mandeb and Hormuz | A |
 | `distanceKm` | Great-circle length along waypoints × detour factor (road 1.22, rail 1.12, sea 1.08), computed by `tools/build-network.mjs`. Run with `--osrm` to replace road distances with OSRM driving distances | A (detour factors) |
 
@@ -42,6 +43,10 @@ CO₂ factors are in the range of published well-to-wheel averages per tonne-km 
 | Red Sea disruption | Closes edges tagged `bab-el-mandeb` | A |
 | East rail outage | Closes edges tagged `east-line` | A |
 | Jeddah congestion | +48 h at JED | A |
+| Dammam congestion | +28 h at DMM | A |
 
 ## Basemap
 `web/data/basemap.json` holds hand-traced, simplified outlines for display only. They are not survey-accurate and are not a statement about any border.
+
+## Map tiles
+The optional real map uses OpenFreeMap vector tiles (© OpenMapTiles, data © OpenStreetMap contributors) via MapLibre GL JS 4.7.1 from unpkg.

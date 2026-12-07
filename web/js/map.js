@@ -59,7 +59,7 @@ export function drawMap(svg, o) {
     else if (n.type === 'logistics_zone') { const q = r0 * 1.1; h += `<path d="M${x} ${y - q * 1.2}L${x + q} ${y + q * .8}L${x - q} ${y + q * .8}Z" fill="${fill}" ${st}/>`; }
     else h += `<circle cx="${x}" cy="${y}" r="${r0}" fill="${fill}" ${st}/>`;
     if (cl) { const q = r0 + 4 * k; h += `<path d="M${x - q} ${y - q}L${x + q} ${y + q}M${x + q} ${y - q}L${x - q} ${y + q}" stroke="var(--bad)" stroke-width="${2.6 * k}" stroke-linecap="round"/>`; }
-    const showLabel = od || !narrow || (n.type !== 'city' && n.type !== 'logistics_zone');
+    const showLabel = od || (n.label !== 'n' && (!narrow || n.type === 'seaport' || n.id === 'RDP'));
     if (showLabel) {
       const g = r0 + 5 * k; let tx = x + g, ty = y, an = 'start', dy = '.35em';
       if (n.label === 'l') { tx = x - g; an = 'end'; }

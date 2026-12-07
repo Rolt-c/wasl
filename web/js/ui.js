@@ -3,6 +3,7 @@ import { prepareNetwork, planRoutes } from './routing.js';
 import { makeProjection, drawMap } from './map.js';
 import { t, setLang, getLang, fmtHours, fmtSar, fmtCo2, fmtKm, nodeName, modeName, labelName, textOf } from './i18n.js';
 import { apiHealthy, apiPlan, apiSavePlan, apiLoadPlan } from './api.js';
+import { openReal, updateReal, closeReal } from './realmap.js';
 
 const $ = (s) => document.querySelector(s);
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -27,10 +28,10 @@ try {
   throw e;
 }
 
-const DEF = { from: 'JED', to: 'DMM', cargo: 'dry', teu: 20, dwell: 36, sc: [], closed: [], tap: 'to', lang: 'en', ov: {}, cmp: '' };
+const DEF = { from: 'JED', to: 'DMM', cargo: 'dry', teu: 20, dwell: 36, sc: [], closed: [], tap: 'to', lang: 'en', ov: {}, cmp: '', theme: 'auto' };
 let S = structuredClone(DEF);
 try { const s = JSON.parse(localStorage.getItem('wasl-v2') || 'null'); if (s) S = { ...S, ...s }; } catch {}
-let R = null, SEL = null, sel = null, useApi = false, lastHash = '', token = 0;
+let R = null, SEL = null, sel = null, useApi = false, lastHash = '', token = 0, query = '', realOn = false;
 
 // ---------- hash (shareable URL) ----------
 function toHash() {
@@ -102,16 +103,32 @@ async function copyText(txt, okMsg = t('copied')) {
 function buildControls() {
   setLang(S.lang);
   const groups = [['seaports', 'seaport'], ['dryports', 'dryport'], ['zones', 'logistics_zone'], ['cities', 'city']];
-  const opts = groups.map(([g, ty]) => `<optgroup label="${esc(t(g))}">${net.nodes.filter((n) => n.type === ty)
-    .map((n) => `<option value="${n.id}">${esc(nodeName(n))}${S.closed.includes(n.id) ? ` (${esc(t('closed'))})` : ''}</option>`).join('')}</optgroup>`).join('');
-  $('#from').innerHTML = opts; $('#to').innerHTML = opts;
+  fillPlaces();
   $('#cargo').innerHTML = Object.entries(net.cargo).map(([k, c]) => `<option value="${k}">${esc(textOf(c.name))}</option>`).join('');
   $('#scs').innerHTML = `<legend>${esc(t('scenarios'))}</legend>` + net.scenarios.map((s) =>
     `<label class="chk"><input type="checkbox" data-sc="${s.id}"><span>${esc(textOf(s.label))}<small>${esc(textOf(s.description))}</small></span></label>`).join('');
   $('#asm').innerHTML = `<thead><tr><th>${esc(t('mode'))}</th>${PARAMS.map(([, k]) => `<th>${esc(t(k))}</th>`).join('')}</tr></thead><tbody>` +
     Object.keys(net.modes).map((m) => `<tr><td>${esc(modeName(m))}</td>${PARAMS.map(([p]) =>
       `<td class="n"><input type="number" step="any" min="0" data-m="${m}" data-p="${p}" aria-label="${esc(modeName(m))} ${esc(p)}"></td>`).join('')}</tr>`).join('') + '</tbody>';
+  $('#q').placeholder = t('findPh');
+  applyTheme();
+  $('#realBtn').textContent = t(realOn ? 'chartMap' : 'realMap');
   syncControls();
+}
+function fillPlaces() {
+  const groups = [['seaports', 'seaport'], ['dryports', 'dryport'], ['zones', 'logistics_zone'], ['cities', 'city']];
+  const q = query.trim().toLowerCase();
+  const hit = (n) => !q || [n.id, n.name.en, n.name.ar, n.short.en, n.short.ar].some((x) => x.toLowerCase().includes(q));
+  const opts = (keep) => groups.map(([g, ty]) => {
+    const list = net.nodes.filter((n) => n.type === ty && (hit(n) || n.id === keep));
+    return list.length ? `<optgroup label="${esc(t(g))}">${list.map((n) => `<option value="${n.id}">${esc(nodeName(n))}${S.closed.includes(n.id) ? ` (${esc(t('closed'))})` : ''}</option>`).join('')}</optgroup>` : '';
+  }).join('');
+  $('#from').innerHTML = opts(S.from); $('#to').innerHTML = opts(S.to);
+  $('#from').value = S.from; $('#to').value = S.to;
+}
+function applyTheme() {
+  if (S.theme === 'auto') delete document.documentElement.dataset.theme; else document.documentElement.dataset.theme = S.theme;
+  $('#theme').textContent = t({ auto: 'themeAuto', light: 'themeLight', dark: 'themeDark' }[S.theme] ?? 'themeAuto');
 }
 function syncControls() {
   $('#from').value = S.from; $('#to').value = S.to; $('#cargo').value = S.cargo; $('#teu').value = S.teu;
@@ -144,10 +161,23 @@ function render() {
   renderMap(); renderResults(); drawScatter();
 }
 function renderMap() {
-  drawMap($('#map'), {
-    basemap, net, proj, edgeState, option: SEL, from: S.from, to: S.to, closed: new Set(S.closed),
-    label: (n, long) => nodeName(n, !long),
-  });
+  const d = { basemap, net, proj, edgeState, option: SEL, from: S.from, to: S.to, closed: new Set(S.closed), label: (n, long) => nodeName(n, !long) };
+  drawMap($('#map'), d);
+  if (realOn) {
+    const c = Object.fromEntries(['road', 'rail', 'sea', 'bad', 'mg', 'ink', 'pan'].map((k) => [k, resolveVars(`var(--${{ road: 'br', rail: 'rl', sea: 'sl' }[k] ?? k})`)]));
+    updateReal({ ...d, colors: c });
+  }
+}
+async function toggleReal() {
+  const el = $('#real'), btn = $('#realBtn');
+  if (realOn) { realOn = false; closeReal(); el.hidden = true; btn.textContent = t('realMap'); return; }
+  el.hidden = false; btn.textContent = t('realLoading'); btn.disabled = true;
+  try {
+    await openReal(el, act);
+    realOn = true; btn.textContent = t('chartMap'); renderMap();
+  } catch {
+    closeReal(); el.hidden = true; btn.textContent = t('realMap'); $('#msg').textContent = t('realFail');
+  } finally { btn.disabled = false; }
 }
 
 function insight() {
@@ -358,6 +388,9 @@ $('#asm').addEventListener('change', (e) => {
   update();
 });
 $('#asmReset').addEventListener('click', () => { S.ov = {}; update(); });
+$('#q').addEventListener('input', (e) => { query = e.target.value; fillPlaces(); });
+$('#theme').addEventListener('click', () => { S.theme = { auto: 'light', light: 'dark', dark: 'auto' }[S.theme] ?? 'auto'; applyTheme(); persist(); render(); });
+$('#realBtn').addEventListener('click', toggleReal);
 $('#lang').addEventListener('click', () => { S.lang = S.lang === 'ar' ? 'en' : 'ar'; buildControls(); badge(); render(); persist(); renderCompare(token); });
 $('#copy').addEventListener('click', () => copyText(summary()));
 $('#share').addEventListener('click', () => copyText(location.href));

@@ -20,6 +20,7 @@
     <p data-t="lede">Compare truck, rail and sea routes between Saudi seaports, dry ports, logistics zones and major cities, ranked by time, cost and CO₂, with disruption scenarios.</p>
   </div>
   <div class="topr">
+    <button class="pillbtn" id="theme" type="button">Theme: auto</button>
     <button class="pillbtn" id="lang" type="button" data-t="lang">العربية</button>
     <span class="tag" id="engine" data-t="engineLocal">Engine: in your browser</span>
   </div>
@@ -29,6 +30,8 @@
 <main class="app">
   <div class="mapw" id="mapw">
     <svg id="map" role="group" aria-label="Freight network map"></svg>
+    <div id="real" class="real" hidden></div>
+    <button class="mapbtn" id="realBtn" type="button" data-t="realMap">Real map</button>
     <div class="mhint" id="mhint"></div>
     <div class="legend" aria-hidden="true">
       <span><i style="border-color:var(--br)"></i><span data-t="road">Road</span></span>
@@ -40,6 +43,7 @@
   </div>
 
   <section class="ctl" aria-label="Route inputs">
+    <label class="f"><span data-t="find">Find a place</span><input id="q" type="search" autocomplete="off"></label>
     <div class="r2">
       <label class="f"><span data-t="from">From</span><select id="from"></select></label>
       <label class="f"><span data-t="to">To</span><select id="to"></select></label>
