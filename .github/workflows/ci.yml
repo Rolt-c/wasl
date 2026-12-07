@@ -1,0 +1,29 @@
+name: CI
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  dotnet:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 8.0.x
+      - run: dotnet restore Wasl.sln
+      - run: dotnet build Wasl.sln --no-restore -c Release
+      - run: dotnet test Wasl.sln --no-build -c Release --logger "trx;LogFileName=results.trx"
+
+  web:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: network.json is up to date with data/network.source.json
+        run: node tools/build-network.mjs && git diff --exit-code web/data/network.json
+      - name: Routing engine tests
+        run: node --test tests/js/routing.test.mjs
