@@ -1,94 +1,96 @@
-# Wasl — multimodal freight route planner for Saudi Arabia
+<div align="center">
 
-**Wasl** (وصل, "connection") compares truck, rail and sea routes between Saudi seaports, dry ports, logistics zones and major cities, and ranks them by **time, cost and CO₂**. You can switch on disruption scenarios (Red Sea closure, rail outage, port congestion) or the planned **Saudi Landbridge** and watch every route re-plan.
+# Wasl · وصل
 
-**Live:** https://rolt-c.github.io/wasl/
+### Truck, rail or sea? Plan freight across Saudi Arabia, even when the sea routes close.
 
-> Independent prototype — not affiliated with any government entity. Costs and emissions are sourced where marked and assumed elsewhere; see [docs/sources.md](docs/sources.md).
+**شاحنة أم قطار أم سفينة؟ خطّط مسار شحنتك عبر المملكة، حتى عندما تُغلق الممرات البحرية.**
 
-## The problem
+[**Try it live →**](https://rolt-c.github.io/wasl/) &nbsp;·&nbsp; [العربية](#بالعربية) &nbsp;·&nbsp; [How it works](#how-it-works) &nbsp;·&nbsp; [Run it locally](#run-it-locally)
 
-Saudi Arabia is joining its seaports, dry ports, rail and logistics zones into one network. For a shipper, the useful question is concrete: *for this cargo, from this port to that city, which combination of truck, rail and sea is fastest, cheapest or cleanest, and what happens when something breaks?* Wasl answers that in one screen.
+![Live demo](https://img.shields.io/badge/demo-live-d6127e) ![No build step](https://img.shields.io/badge/build-none-13242e) ![JavaScript](https://img.shields.io/badge/JavaScript-ES%20modules-f7df1e) ![.NET 8](https://img.shields.io/badge/.NET-8-512bd4) ![Arabic and English](https://img.shields.io/badge/UI-Arabic%20%2B%20English-2b7f9f) ![MIT](https://img.shields.io/badge/license-MIT-a8551b)
 
-## Features
+<img src="docs/img/demo.gif" alt="Closing the Strait of Hormuz, then Bab el-Mandeb, then opening the Landbridge: the best route changes from sea to truck to rail" width="900">
 
-- Custom survey-chart map of the network (works offline), with the chosen route animated in magenta, plus an optional **Real map** view on OpenFreeMap tiles (MapLibre GL JS)
-- 26 places: 8 seaports, 3 dry ports (Riyadh, Sudair, Al-Kharj), 5 logistics zones (incl. Al-Khumrah, SPARK, Oxagon) and 10 cities, with a search box
-- **Sourced data (December 2026):** road and rail costs from published Saudi tariffs and quotes, CO₂ from GLEC Framework defaults, and the 2026 sea closures. Every model value shows whether it is sourced or assumed, with its link, in the Data & sources tab. Full write-up: `docs/sources.md`
-- Opens on today's conditions: Strait of Hormuz closed (since Feb 2026) and Bab el-Mandeb closed (since Sept 2026); one tap returns to normal
-- A calm layout: the map, the answer and three route cards up front; details, comparisons and sources one click away in tabs and expandable rows
-- Fastest, cheapest and lowest-CO₂ routes, merged into one card when they are the same route
-- Comparison with trucking the whole way, plus a one-sentence finding ("Rail saves SAR 56,917 and 67% CO₂…")
-- Route ledger: port dwell, every leg, totals; tap a leg on the map for its details
-- **Time against cost scatter** of the Pareto set; tap a point to select that route
-- **Scenario compare**: the same trip with and without any scenario, side by side
-- Cargo rules: reefer (dwell warning), dangerous goods, out-of-gauge (no rail)
-- Close any node from the map; editable model assumptions with live re-planning
-- **Arabic / English** with full right-to-left layout, and a light / dark / auto theme switch
-- Shareable URL (`#from=JED&to=DMM&teu=20&sc=landbridge`), copy summary, PNG export, print to PDF
-- Works offline from the in-browser engine; uses the ASP.NET Core API when one is configured
+</div>
 
-## Architecture
+## Why Wasl exists
+
+In 2026 both sea routes into Saudi Arabia broke at once. The **Strait of Hormuz** has been closed since 28 February, and **Bab el-Mandeb** has been shut to Saudi cargo since September. Dammam's ship calls fell by more than half, and Jeddah took on most of the load ([sources](docs/sources.md)).
+
+So a shipper's question is now urgent: **a container lands in Jeddah and has to reach Dammam. Truck it 1,500 km, or truck it to Riyadh and put it on the train?**
+
+Wasl answers in under a second, with time, cost and CO₂ for every option.
+
+## What you can do
+
+- **Plan any trip** between 26 places: 8 seaports, 3 dry ports, 5 logistics zones and 10 cities
+- **See three answers at once:** fastest, cheapest and lowest CO₂, each compared with trucking all the way
+- **Break the network** to see what happens: close Hormuz or Bab el-Mandeb, stop a rail line, congest a port, or close any node on the map
+- **Open the future:** switch on the planned Saudi Landbridge (due 2034) and see how much it changes things
+- **Check every number:** each cost and emissions value is marked *Sourced* (with its link) or *Assumption*, and you can edit it and re-plan
+- **Use it your way:** Arabic or English, light or dark, phone or desktop, drawn chart map or real street map
+- **Share a plan** with one link, or export it as an image or PDF
+
+### Try these three things
+
+1. Open the [live demo](https://rolt-c.github.io/wasl/). It starts with today's conditions: both straits closed.
+2. Tap **Saudi Landbridge open**. Rail takes over, about half the cost of trucking and two-thirds less CO₂.
+3. Tap **العربية**. The whole interface, map labels included, switches to right-to-left Arabic.
+
+<p>
+<img src="docs/img/screenshot-ar.png" alt="Wasl in Arabic" width="49%">
+<img src="docs/img/screenshot-dark.png" alt="Wasl in dark mode" width="49%">
+</p>
+
+## How it works
+
+**Routing.** Wasl runs Dijkstra's algorithm over *states*, not places: each state is `(place, how the cargo arrived)`. That is what lets a switch from ship to train cost real handling time and money, which a plain map of places cannot express. It runs once each for time, cost and CO₂, once more for a truck-only baseline, then sweeps a weighted mix of time and cost to draw the full trade-off curve (the Pareto set).
+
+**One engine, two languages.** The same rules run in the browser (`web/js/routing.js`) and in C# (`src/Wasl.Routing`). Both read the same `network.json`, and both test suites check the same rules: closures, the Landbridge, cargo limits, and legs adding up to totals.
+
+**No build step.** The site is plain HTML, CSS and ES modules. The map is hand-drawn SVG, and the optional real map loads MapLibre GL only when you ask for it.
 
 ```
-web/                    Static site (GitHub Pages)
-  index.html, css/, js/
-    routing.js          In-browser routing engine (same rules as Wasl.Routing)
-    map.js, realmap.js, ui.js, i18n.js, api.js
-  data/network.json     Generated network (nodes, edges, modes, cargo, scenarios)
-  data/basemap.json     Simplified outlines for the map
-data/network.source.json  Hand-edited source of the network
-tools/build-network.mjs   Fills edge distances (great-circle × detour, or OSRM with --osrm)
-src/Wasl.Routing        C# class library: the routing engine
-src/Wasl.Api            ASP.NET Core 8 minimal API + EF Core + SQL Server
-tests/Wasl.Routing.Tests  MSTest
-tests/js                Node tests for routing.js
+web/                  The site (GitHub Pages): map, planner, Arabic/English
+  js/routing.js       Routing engine (browser + Node)
+  data/network.json   26 places, 57 corridors, costs, scenarios, sources
+src/Wasl.Routing      The same engine in C#
+src/Wasl.Api          ASP.NET Core 8 API + EF Core + SQL Server (optional)
+tests/                MSTest and Node test suites
+tools/                Distance builder, Windows-safe local server
+docs/sources.md       Where every number comes from
 ```
 
-The website calls the API if `<meta name="wasl-api" content="https://…">` in `web/index.html` points to a running instance and `/api/health` answers; otherwise it plans in the browser. Both engines read the same `network.json` and are tested against the same rules.
+## Data you can check
 
-## Algorithm
+| Value | Status | Source |
+| --- | --- | --- |
+| Truck cost, SAR 2.30 per TEU-km | Sourced | Jeddah→Riyadh container quote, Oct 2026 |
+| Rail cost, SAR 1.18 per TEU-km | Sourced | Riyadh Dry Port rail tariff, 1 Mar 2026 |
+| CO₂ for truck, rail and ship | Sourced | GLEC Framework defaults |
+| Hormuz and Bab el-Mandeb closures | Sourced | 2026 reporting |
+| Speeds, sea costs, most handling charges | Assumption | Marked in the app |
 
-Dijkstra's shortest path over **states** `(node, arrival mode)` rather than plain nodes. That lets a change of mode (truck → rail, sea → truck) add handling time and cost, which a node-only graph cannot express.
+Full list with links: [docs/sources.md](docs/sources.md). Wasl is an independent prototype for exploring trade-offs, not a quoting tool.
 
-- Step time = distance ÷ speed (× rest factor for trucks) + switch time when the mode changes + any scenario delay at the node
-- Step cost = distance × cost per TEU-km × cargo factor + handling charge when the mode changes
-- Step CO₂ = distance × CO₂ per TEU-km
-- Run once per objective (time, cost, CO₂), plus a road-only run for the baseline
-- **Pareto set**: 21 runs on a weighted sum of normalised time and cost, then remove any route that another beats on both
-- Consecutive steps in the same mode are merged into legs; identical routes share one card
+## Run it locally
 
-C#: `PriorityQueue<string, double>`. JavaScript: a small binary heap. Both are O((V + E) log V) per run on a graph of 26 nodes and 57 corridors.
-
-## API
-
-| Method | Path | Purpose |
-|---|---|---|
-| GET | `/api/health` | Liveness check used by the website |
-| GET | `/api/network` | The network as stored in SQL Server |
-| GET | `/api/scenarios` | Scenario list |
-| POST | `/api/routes/plan` | Plan a trip (body: `PlanInput`), rate limited |
-| POST | `/api/plans` | Save a plan, returns an 8-character share code |
-| GET | `/api/plans/{code}` | Load a saved plan |
-
-Tables: `Nodes`, `Edges`, `ModeParameters`, `CargoTypes`, `Scenarios`, `SavedPlans`. On first run the API creates the schema and seeds it from `network.json`.
-
-## Run it
-
-**Website only**
+**Just the site** (needs Python):
 
 ```bash
-cd web
-python tools/serve.py           # then open http://localhost:8765
+python tools/serve.py        # then open http://localhost:8765
 ```
 
-**API** (needs the .NET 8 SDK and SQL Server LocalDB, which comes with Visual Studio)
+On Windows you can double-click `start-website.bat`.
+
+**With the API** (needs the .NET 8 SDK and SQL Server LocalDB):
 
 ```bash
-dotnet run --project src/Wasl.Api       # Swagger at http://localhost:5080/swagger
+dotnet run --project src/Wasl.Api     # Swagger at http://localhost:5080/swagger
 ```
 
-Then set `<meta name="wasl-api" content="http://localhost:5080">` in `web/index.html`. The badge in the header changes to "Engine: Wasl API".
+The site finds the local API by itself and switches its engine badge to "Wasl API".
 
 **Tests**
 
@@ -97,25 +99,38 @@ dotnet test Wasl.sln
 node --test tests/js/routing.test.mjs
 ```
 
-**Change the network**: edit `data/network.source.json`, then run `node tools/build-network.mjs`.
+## Contributing
 
-## Deploy
+Ideas that would make a real difference, most of them a good first issue:
 
-- **Website**: push to `main`. `.github/workflows/pages.yml` publishes `web/` to GitHub Pages (in the repo, set Settings → Pages → Source to "GitHub Actions").
-- **API**: any host that runs .NET 8 with a SQL Server database, e.g. Azure App Service with Azure SQL (both have free tiers). Set `ConnectionStrings__Wasl` and add your site to `AllowedOrigins`.
+- Add a port, dry port or logistics zone to `data/network.source.json`
+- Replace an *Assumption* with a sourced number (and add the link)
+- Real road distances: run `node tools/build-network.mjs --osrm`
+- Timetables and capacity, so a train is not always available
+- A new scenario: a strike, a sandstorm, a closed border crossing
 
-## Limitations
+See [CONTRIBUTING.md](CONTRIBUTING.md).
 
-- Coordinates, corridor shapes, speeds, coastal shipping costs and most handling charges are assumptions. Road and rail costs and all CO₂ factors are sourced (see the Data & sources tab).
-- No timetables, capacity limits, vessel schedules or customs rules: a leg is available whenever it is open.
-- The schema is created with `EnsureCreated`. For real schema changes, switch to EF migrations (`dotnet ef migrations add InitialCreate -p src/Wasl.Api`).
+---
 
-## Roadmap
+## بالعربية
 
-- Real rail geometry from OpenStreetMap and OSRM road distances (`tools/build-network.mjs --osrm`)
-- More dry ports and logistics zones
-- Live vessel positions and a port congestion index from a free AIS feed
-- ETA estimate from historical dwell times, with uncertainty
-- "Where should the next dry port go?" mode
+**وصل** أداة تفاعلية لتخطيط مسارات الشحن داخل المملكة العربية السعودية. اختر نقطة البداية والوجهة ونوع البضاعة، وستعرض لك الأداة أسرع مسار وأرخصه وأقلّه انبعاثاً بين الشاحنات والقطارات والسفن.
+
+في عام ٢٠٢٦ أُغلق **مضيق هرمز** منذ فبراير، وأُغلق **باب المندب** أمام البضائع السعودية منذ سبتمبر، فأصبح ميناء جدة البوابة الرئيسية للمملكة. وصل يجيب عن سؤال الشاحن اليوم: هل أنقل الحاوية من جدة إلى الدمام بالشاحنة، أم إلى الرياض ثم بالقطار؟
+
+- خطّط بين ٢٦ موقعاً: موانئ بحرية وموانئ جافة ومناطق لوجستية ومدن
+- أغلق المضائق أو أوقف خط قطار أو أغلق أي نقطة، وشاهد المسارات تتغير
+- شغّل **الجسر البري السعودي** المخطط له بحلول ٢٠٣٤ وقارن النتائج
+- كل رقم في النموذج مُعلَّم «من مصدر» مع رابطه أو «افتراض»
+- الواجهة كاملة بالعربية ومن اليمين إلى اليسار
+
+[**جرّب وصل الآن ←**](https://rolt-c.github.io/wasl/)
+
+---
+
+## License and disclaimer
+
+[MIT](LICENSE). Wasl is an independent project and is not affiliated with any government entity, port operator or railway. Map outlines are simplified for display and are not a statement about any border.
 
 Built by [Alwaleed](https://rolt-c.github.io/).
