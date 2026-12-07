@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=1200">
+<title>Wasl showcase</title>
+<link href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;800&family=IBM+Plex+Sans+Arabic:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/app.css">
+<style>
+/* A fixed 1200x675 stage used to record the README demo. Numbers come from the real engine. */
+html,body{margin:0;background:#0d1c24;overflow:hidden}
+.stage{width:1200px;height:675px;display:grid;grid-template-columns:400px 800px;background:var(--bg)}
+.side{display:flex;flex-direction:column;gap:14px;padding:26px 26px 22px;background:var(--pan);border-inline-end:1px solid var(--ln)}
+.brand{display:flex;align-items:baseline;gap:10px}
+.brand b{font-size:34px;font-weight:800;line-height:1}
+.brand span{font-size:15px;color:var(--mut)}
+.trip{font-size:17px;font-weight:700;line-height:1.35}
+.trip small{display:block;font-size:13px;font-weight:600;color:var(--mut)}
+.chips{display:flex;flex-direction:column;gap:7px}
+.chip{display:flex;align-items:center;gap:10px;min-height:36px;padding:0 14px;border-radius:999px;border:1px solid var(--ln);background:var(--bg);font-size:14px;font-weight:600;transition:background .35s,color .35s}
+.chip i{width:10px;height:10px;border-radius:50%;background:var(--ln);flex:none}
+.chip.on{background:var(--ink);color:var(--pan);border-color:var(--ink)}
+.chip.on.bad i{background:#ff6b6b}.chip.on.good i{background:#6fcf8f}
+.card{border:2px solid var(--mg);border-radius:14px;padding:14px 16px;background:var(--bg)}
+.card .k{font-size:12px;font-weight:800;color:var(--mg);letter-spacing:.02em}
+.card .m{font-size:17px;font-weight:800;margin:4px 0 10px}
+.nums{display:flex;flex-wrap:wrap;gap:8px 22px}
+.nums b{display:block;font-size:20px;font-weight:800;line-height:1.1;white-space:nowrap}
+.nums span{font-size:12px;color:var(--mut);font-weight:600}
+.vs{margin-top:10px;font-size:14px;font-weight:700;color:light-dark(#1f6b3c,#8fe0ad)}
+.foot{margin-top:auto;font-size:14px;color:var(--mut);font-weight:600}
+.mapbox{position:relative;background:var(--sea)}
+.mapbox svg{position:absolute;inset:0;width:100%;height:100%;direction:ltr}
+.cap{position:absolute;inset-inline:22px;bottom:24px;padding:12px 18px;border-radius:12px;background:rgba(13,28,36,.88);color:#fff;font-size:21px;font-weight:800;line-height:1.25}
+.cap small{display:block;font-size:14px;font-weight:600;color:#bfe3ee;margin-top:3px}
+.bar{position:absolute;inset-inline:0;bottom:0;height:6px;background:rgba(0,0,0,.12)}
+.bar i{display:block;height:100%;background:var(--mg);width:0}
+html[lang=ar] body{font-family:"IBM Plex Sans Arabic",Overpass,sans-serif}
+</style>
+</head>
+<body>
+<div class="stage">
+  <div class="side">
+    <div class="brand"><b id="bt">Wasl</b><span id="bs">Saudi freight route planner</span></div>
+    <div class="trip"><small id="tl">20 containers</small><span id="tr"></span></div>
+    <div class="chips" id="chips"></div>
+    <div class="card"><div class="k" id="ck"></div><div class="m" id="cm"></div>
+      <div class="nums"><div><b id="nt"></b><span id="lt">Time</span></div><div><b id="nc"></b><span id="lc">Cost</span></div><div><b id="nco"></b><span id="lco">CO₂</span></div></div>
+      <div class="vs" id="vs"></div></div>
+    <div class="foot"><span id="ft">Open source · Arabic + English · sourced data</span><br><b style="color:var(--ink);font-size:17px">rolt-c.github.io/wasl</b></div>
+  </div>
+  <div class="mapbox"><svg id="map"></svg><div class="cap" id="cap"></div><div class="bar"><i id="bar"></i></div></div>
+</div>
+<script type="module">
+import { prepareNetwork, planRoutes } from './js/routing.js';
+import { makeProjection, drawMap } from './js/map.js';
+import { setLang, getLang, fmtHours, fmtSar, fmtCo2, nodeName, modeName } from './js/i18n.js';
+const $ = (s) => document.querySelector(s);
+const [net, basemap] = await Promise.all([fetch('data/network.json').then((r) => r.json()).then(prepareNetwork), fetch('data/basemap.json').then((r) => r.json())]);
+const proj = makeProjection(basemap.view);
+const CH = [['hormuz', 'bad', 'Strait of Hormuz closed', 'إغلاق مضيق هرمز'], ['red-sea', 'bad', 'Bab el-Mandeb closed', 'إغلاق باب المندب'], ['landbridge', 'good', 'Saudi Landbridge open', 'تشغيل الجسر البري']];
+const SCENES = [
+  { sc: [], en: ['Normal year: the cheapest box sails around the peninsula', 'Jeddah → Dammam, 20 containers'], ar: ['في الظروف العادية: الأرخص هو الإبحار حول الجزيرة', 'من جدة إلى الدمام، ٢٠ حاوية'] },
+  { sc: ['hormuz'], en: ['Feb 2026: Hormuz closes', 'No sea route into the Gulf ports'], ar: ['فبراير ٢٠٢٦: إغلاق مضيق هرمز', 'لا طريق بحري إلى موانئ الخليج'] },
+  { sc: ['hormuz', 'red-sea'], en: ['Sept 2026: Bab el-Mandeb closes too', 'Cargo moves overland: truck to Riyadh, then rail'], ar: ['سبتمبر ٢٠٢٦: إغلاق باب المندب أيضاً', 'البضائع تنتقل براً: شاحنة إلى الرياض ثم قطار'] },
+  { sc: ['hormuz', 'red-sea', 'landbridge'], en: ['2034: the Saudi Landbridge opens', 'Rail all the way, half the cost of trucking'], ar: ['٢٠٣٤: تشغيل الجسر البري السعودي', 'قطار طوال الطريق بنصف تكلفة الشاحنات'] },
+  { sc: ['hormuz', 'red-sea', 'landbridge'], lang: 'ar', en: ['Fully in Arabic', ''], ar: ['واجهة عربية كاملة', 'جرّب وصل الآن: rolt-c.github.io/wasl'] },
+];
+function edgeState(sc) {
+  const act = net.scenarios.filter((s) => sc.includes(s.id));
+  const open = new Set(act.flatMap((s) => s.openPlannedTags ?? [])), shut = new Set(act.flatMap((s) => s.closeEdgeTags ?? []));
+  return (e) => (e.status === 'planned' && !e.tags.some((x) => open.has(x)) ? 'off' : e.tags.some((x) => shut.has(x)) ? 'closed' : 'open');
+}
+window.setScene = (i) => {
+  const s = SCENES[i], lang = s.lang ?? 'en';
+  setLang(lang); document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
+  const ar = lang === 'ar', txt = ar ? s.ar : s.en;
+  const r = planRoutes(net, { from: 'JED', to: 'DMM', cargo: 'dry', teu: 20, dwellHours: 72, scenarios: s.sc });
+  const o = r.options.find((x) => x.labels.includes('cheapest')), T = r.truckOnly;
+  $('#bt').textContent = ar ? 'وصل' : 'Wasl';
+  $('#ft').textContent = ar ? 'مفتوح المصدر · عربي وإنجليزي · بيانات موثقة' : 'Open source · Arabic + English · sourced data';
+  $('#bs').textContent = ar ? 'مخطط مسارات الشحن السعودي' : 'Saudi freight route planner';
+  $('#tl').textContent = ar ? '٢٠ حاوية جافة' : '20 dry containers';
+  $('#tr').textContent = `${nodeName(net.byId.JED, true)} → ${nodeName(net.byId.DMM, true)}`;
+  $('#chips').innerHTML = CH.map(([id, k, en, a]) => `<div class="chip ${k}${s.sc.includes(id) ? ' on' : ''}"><i></i>${ar ? a : en}</div>`).join('');
+  $('#ck').textContent = ar ? 'الأرخص' : 'CHEAPEST ROUTE';
+  $('#cm').textContent = [...new Set(o.legs.map((l) => modeName(l.mode)))].join(' → ');
+  $('#nt').textContent = fmtHours(o.totalHours); $('#nc').textContent = fmtSar(o.totalCostSar); $('#nco').textContent = fmtCo2(o.totalCo2Kg);
+  $('#lt').textContent = ar ? 'الوقت' : 'Time'; $('#lc').textContent = ar ? 'التكلفة' : 'Cost'; $('#lco').textContent = ar ? 'الانبعاثات' : 'CO₂';
+  const p = Math.round((1 - o.totalCo2Kg / T.totalCo2Kg) * 100), d = T.totalCostSar - o.totalCostSar;
+  $('#vs').textContent = T.signature === o.signature ? '' : ar ? `يوفر ${fmtSar(d)} و${p}٪ من الانبعاثات مقارنة بالشاحنات` : `vs. trucking: saves ${fmtSar(d)} and ${p}% CO₂`;
+  $('#cap').innerHTML = `${txt[0]}${txt[1] ? `<small>${txt[1]}</small>` : ''}`;
+  drawMap($('#map'), { basemap, net, proj, edgeState: edgeState(s.sc), option: o, from: 'JED', to: 'DMM', closed: new Set(), label: (n, long) => nodeName(n, !long) });
+};
+window.setBar = (f) => { $('#bar').style.width = `${(f * 100).toFixed(1)}%`; };
+window.ready = true;
+</script>
+</body>
+</html>

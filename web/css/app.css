@@ -24,7 +24,10 @@ a{color:inherit}
 .topr{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 .tag{font-size:13px;color:var(--mut);border:1px solid var(--ln);border-radius:999px;padding:5px 12px;background:var(--pan)}
 .tag.wide{flex-basis:100%;border-radius:10px;margin:0}
-.pillbtn{min-height:44px;padding:0 16px;border-radius:999px;border:1px solid var(--ink);background:var(--pan);font-weight:600;cursor:pointer}
+.pillbtn{min-height:44px;padding:0 16px;border-radius:999px;border:1px solid var(--ink);background:var(--pan);font-weight:600;cursor:pointer;display:inline-flex;align-items:center;gap:8px;text-decoration:none;font-size:15px}
+.pillbtn.star{background:var(--ink);color:var(--pan)}
+.pillbtn.star svg{width:16px;height:16px;fill:#f5c542}
+.pillbtn.star:hover{background:var(--mg);border-color:var(--mg)}
 
 /* app grid */
 .app{display:grid;grid-template-columns:340px minmax(0,1fr);grid-template-areas:"ctl map";gap:16px;padding:0 max(4vw,16px) 16px;max-width:1400px;margin:auto}

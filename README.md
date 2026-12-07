@@ -10,7 +10,9 @@
 
 ![Live demo](https://img.shields.io/badge/demo-live-d6127e) ![No build step](https://img.shields.io/badge/build-none-13242e) ![JavaScript](https://img.shields.io/badge/JavaScript-ES%20modules-f7df1e) ![.NET 8](https://img.shields.io/badge/.NET-8-512bd4) ![Arabic and English](https://img.shields.io/badge/UI-Arabic%20%2B%20English-2b7f9f) ![MIT](https://img.shields.io/badge/license-MIT-a8551b)
 
-<img src="docs/img/demo.gif" alt="Closing the Strait of Hormuz, then Bab el-Mandeb, then opening the Landbridge: the best route changes from sea to truck to rail" width="900">
+<img src="docs/img/demo.gif" alt="15-second demo: Hormuz closes, then Bab el-Mandeb, then the Landbridge opens, and the cheapest Jeddah to Dammam route changes from sea to truck and rail to rail" width="900">
+
+<sub>15-second walkthrough, every number computed by the real engine · <a href="docs/img/demo.mp4">MP4 version</a></sub>
 
 </div>
 
