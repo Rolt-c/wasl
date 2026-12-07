@@ -1,0 +1,15 @@
+@api = http://localhost:5080
+
+GET {{api}}/api/health
+
+###
+POST {{api}}/api/routes/plan
+Content-Type: application/json
+
+{ "from": "JED", "to": "DMM", "cargo": "dry", "teu": 20, "dwellHours": 36, "scenarios": ["landbridge"] }
+
+###
+POST {{api}}/api/plans
+Content-Type: application/json
+
+{ "input": { "from": "JED", "to": "RDP", "teu": 10, "scenarios": ["red-sea"] } }
