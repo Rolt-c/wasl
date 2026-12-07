@@ -5,9 +5,9 @@
 <meta name="viewport" content="width=1200">
 <title>Wasl showcase</title>
 <link href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;800&family=IBM+Plex+Sans+Arabic:wght@400;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/app.css">
+<link rel="stylesheet" href="../web/css/app.css">
 <style>
-/* A fixed 1200x675 stage used to record the README demo. Numbers come from the real engine. */
+/* Used to record docs/img/demo.gif. Run `python -m http.server` from the repo root and open /tools/showcase.html. Numbers come from the real engine. */
 html,body{margin:0;background:#0d1c24;overflow:hidden}
 .stage{width:1200px;height:675px;display:grid;grid-template-columns:400px 800px;background:var(--bg)}
 .side{display:flex;flex-direction:column;gap:14px;padding:26px 26px 22px;background:var(--pan);border-inline-end:1px solid var(--ln)}
@@ -52,11 +52,11 @@ html[lang=ar] body{font-family:"IBM Plex Sans Arabic",Overpass,sans-serif}
   <div class="mapbox"><svg id="map"></svg><div class="cap" id="cap"></div><div class="bar"><i id="bar"></i></div></div>
 </div>
 <script type="module">
-import { prepareNetwork, planRoutes } from './js/routing.js';
-import { makeProjection, drawMap } from './js/map.js';
-import { setLang, getLang, fmtHours, fmtSar, fmtCo2, nodeName, modeName } from './js/i18n.js';
+import { prepareNetwork, planRoutes } from '../web/js/routing.js';
+import { makeProjection, drawMap } from '../web/js/map.js';
+import { setLang, getLang, fmtHours, fmtSar, fmtCo2, nodeName, modeName } from '../web/js/i18n.js';
 const $ = (s) => document.querySelector(s);
-const [net, basemap] = await Promise.all([fetch('data/network.json').then((r) => r.json()).then(prepareNetwork), fetch('data/basemap.json').then((r) => r.json())]);
+const [net, basemap] = await Promise.all([fetch('../web/data/network.json').then((r) => r.json()).then(prepareNetwork), fetch('../web/data/basemap.json').then((r) => r.json())]);
 const proj = makeProjection(basemap.view);
 const CH = [['hormuz', 'bad', 'Strait of Hormuz closed', 'إغلاق مضيق هرمز'], ['red-sea', 'bad', 'Bab el-Mandeb closed', 'إغلاق باب المندب'], ['landbridge', 'good', 'Saudi Landbridge open', 'تشغيل الجسر البري']];
 const SCENES = [
