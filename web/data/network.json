@@ -1,0 +1,1102 @@
+{
+ "version": "1.0.0",
+ "note": "Illustrative network. Coordinates approximate; costs, speeds and CO2 factors are assumptions. See docs/sources.md.",
+ "modes": {
+  "road": {
+   "speedKmh": 62,
+   "costPerTeuKm": 3.1,
+   "switchHandlingSar": 250,
+   "switchHours": 1,
+   "co2KgPerTeuKm": 0.85,
+   "detourFactor": 1.22,
+   "restFactor": 1.2
+  },
+  "rail": {
+   "speedKmh": 55,
+   "costPerTeuKm": 1.25,
+   "switchHandlingSar": 450,
+   "switchHours": 8,
+   "co2KgPerTeuKm": 0.3,
+   "detourFactor": 1.12,
+   "restFactor": 1
+  },
+  "sea": {
+   "speedKmh": 28,
+   "costPerTeuKm": 0.42,
+   "switchHandlingSar": 700,
+   "switchHours": 18,
+   "co2KgPerTeuKm": 0.16,
+   "detourFactor": 1.08,
+   "restFactor": 1
+  }
+ },
+ "cargo": {
+  "dry": {
+   "name": {
+    "en": "Dry container",
+    "ar": "حاوية جافة"
+   },
+   "costFactor": 1,
+   "roadSpeedFactor": 1,
+   "seaExtraHours": 0,
+   "allowRail": true
+  },
+  "reefer": {
+   "name": {
+    "en": "Reefer (chilled)",
+    "ar": "حاوية مبردة"
+   },
+   "costFactor": 1.22,
+   "roadSpeedFactor": 1,
+   "seaExtraHours": 0,
+   "allowRail": true,
+   "maxDwellHours": 72
+  },
+  "dangerous": {
+   "name": {
+    "en": "Dangerous goods",
+    "ar": "بضائع خطرة"
+   },
+   "costFactor": 1.35,
+   "roadSpeedFactor": 0.85,
+   "seaExtraHours": 6,
+   "allowRail": true
+  },
+  "oog": {
+   "name": {
+    "en": "Out of gauge",
+    "ar": "بضائع خارج المقاس"
+   },
+   "costFactor": 1.5,
+   "roadSpeedFactor": 0.7,
+   "seaExtraHours": 8,
+   "allowRail": false
+  }
+ },
+ "nodes": [
+  {
+   "id": "JED",
+   "name": {
+    "en": "Jeddah Islamic Port",
+    "ar": "ميناء جدة الإسلامي"
+   },
+   "short": {
+    "en": "Jeddah",
+    "ar": "جدة"
+   },
+   "type": "seaport",
+   "lon": 39.17,
+   "lat": 21.47,
+   "label": "l"
+  },
+  {
+   "id": "KAP",
+   "name": {
+    "en": "King Abdullah Port",
+    "ar": "ميناء الملك عبدالله"
+   },
+   "short": {
+    "en": "KAP",
+    "ar": "ميناء الملك عبدالله"
+   },
+   "type": "seaport",
+   "lon": 39.09,
+   "lat": 22.51,
+   "label": "l"
+  },
+  {
+   "id": "YNB",
+   "name": {
+    "en": "Yanbu Commercial Port",
+    "ar": "ميناء ينبع التجاري"
+   },
+   "short": {
+    "en": "Yanbu",
+    "ar": "ينبع"
+   },
+   "type": "seaport",
+   "lon": 38.06,
+   "lat": 24.09,
+   "label": "l"
+  },
+  {
+   "id": "NEO",
+   "name": {
+    "en": "NEOM Port",
+    "ar": "ميناء نيوم"
+   },
+   "short": {
+    "en": "NEOM",
+    "ar": "نيوم"
+   },
+   "type": "seaport",
+   "lon": 35.66,
+   "lat": 27.35,
+   "label": "r"
+  },
+  {
+   "id": "JZN",
+   "name": {
+    "en": "Jazan Port",
+    "ar": "ميناء جازان"
+   },
+   "short": {
+    "en": "Jazan",
+    "ar": "جازان"
+   },
+   "type": "seaport",
+   "lon": 42.56,
+   "lat": 16.89,
+   "label": "l"
+  },
+  {
+   "id": "DMM",
+   "name": {
+    "en": "King Abdulaziz Port, Dammam",
+    "ar": "ميناء الملك عبدالعزيز بالدمام"
+   },
+   "short": {
+    "en": "Dammam",
+    "ar": "الدمام"
+   },
+   "type": "seaport",
+   "lon": 50.2,
+   "lat": 26.5,
+   "label": "r"
+  },
+  {
+   "id": "JUB",
+   "name": {
+    "en": "Jubail Commercial Port",
+    "ar": "ميناء الجبيل التجاري"
+   },
+   "short": {
+    "en": "Jubail",
+    "ar": "الجبيل"
+   },
+   "type": "seaport",
+   "lon": 49.66,
+   "lat": 27.03,
+   "label": "r"
+  },
+  {
+   "id": "RAK",
+   "name": {
+    "en": "Ras Al-Khair Port",
+    "ar": "ميناء رأس الخير"
+   },
+   "short": {
+    "en": "Ras Al-Khair",
+    "ar": "رأس الخير"
+   },
+   "type": "seaport",
+   "lon": 49.23,
+   "lat": 27.48,
+   "label": "t"
+  },
+  {
+   "id": "RDP",
+   "name": {
+    "en": "Riyadh Dry Port",
+    "ar": "ميناء الرياض الجاف"
+   },
+   "short": {
+    "en": "Riyadh Dry Port",
+    "ar": "ميناء الرياض الجاف"
+   },
+   "type": "dryport",
+   "lon": 46.78,
+   "lat": 24.69,
+   "label": "r"
+  },
+  {
+   "id": "RLZ",
+   "name": {
+    "en": "Riyadh Integrated Logistics Zone",
+    "ar": "المنطقة اللوجستية المتكاملة بالرياض"
+   },
+   "short": {
+    "en": "Riyadh ILZ",
+    "ar": "منطقة الرياض اللوجستية"
+   },
+   "type": "logistics_zone",
+   "lon": 46.7,
+   "lat": 24.96,
+   "label": "l"
+  },
+  {
+   "id": "MKH",
+   "name": {
+    "en": "Makkah",
+    "ar": "مكة المكرمة"
+   },
+   "short": {
+    "en": "Makkah",
+    "ar": "مكة"
+   },
+   "type": "city",
+   "lon": 39.83,
+   "lat": 21.42,
+   "label": "b"
+  },
+  {
+   "id": "TAF",
+   "name": {
+    "en": "Taif",
+    "ar": "الطائف"
+   },
+   "short": {
+    "en": "Taif",
+    "ar": "الطائف"
+   },
+   "type": "city",
+   "lon": 40.42,
+   "lat": 21.27,
+   "label": "r"
+  },
+  {
+   "id": "MED",
+   "name": {
+    "en": "Madinah",
+    "ar": "المدينة المنورة"
+   },
+   "short": {
+    "en": "Madinah",
+    "ar": "المدينة"
+   },
+   "type": "city",
+   "lon": 39.61,
+   "lat": 24.47,
+   "label": "r"
+  },
+  {
+   "id": "QAS",
+   "name": {
+    "en": "Buraydah (Qassim)",
+    "ar": "بريدة (القصيم)"
+   },
+   "short": {
+    "en": "Qassim",
+    "ar": "القصيم"
+   },
+   "type": "city",
+   "lon": 43.97,
+   "lat": 26.33,
+   "label": "r"
+  },
+  {
+   "id": "HAI",
+   "name": {
+    "en": "Hail",
+    "ar": "حائل"
+   },
+   "short": {
+    "en": "Hail",
+    "ar": "حائل"
+   },
+   "type": "city",
+   "lon": 41.69,
+   "lat": 27.52,
+   "label": "r"
+  },
+  {
+   "id": "JOF",
+   "name": {
+    "en": "Sakaka (Al Jouf)",
+    "ar": "سكاكا (الجوف)"
+   },
+   "short": {
+    "en": "Al Jouf",
+    "ar": "الجوف"
+   },
+   "type": "city",
+   "lon": 40.21,
+   "lat": 29.97,
+   "label": "r"
+  },
+  {
+   "id": "TBK",
+   "name": {
+    "en": "Tabuk",
+    "ar": "تبوك"
+   },
+   "short": {
+    "en": "Tabuk",
+    "ar": "تبوك"
+   },
+   "type": "city",
+   "lon": 36.57,
+   "lat": 28.38,
+   "label": "r"
+  },
+  {
+   "id": "ABH",
+   "name": {
+    "en": "Abha",
+    "ar": "أبها"
+   },
+   "short": {
+    "en": "Abha",
+    "ar": "أبها"
+   },
+   "type": "city",
+   "lon": 42.5,
+   "lat": 18.22,
+   "label": "r"
+  },
+  {
+   "id": "NJR",
+   "name": {
+    "en": "Najran",
+    "ar": "نجران"
+   },
+   "short": {
+    "en": "Najran",
+    "ar": "نجران"
+   },
+   "type": "city",
+   "lon": 44.13,
+   "lat": 17.49,
+   "label": "r"
+  },
+  {
+   "id": "HOF",
+   "name": {
+    "en": "Al-Ahsa (Hofuf)",
+    "ar": "الأحساء (الهفوف)"
+   },
+   "short": {
+    "en": "Al-Ahsa",
+    "ar": "الأحساء"
+   },
+   "type": "city",
+   "lon": 49.59,
+   "lat": 25.38,
+   "label": "r"
+  }
+ ],
+ "edges": [
+  {
+   "id": "road:JED-KAP",
+   "a": "JED",
+   "b": "KAP",
+   "mode": "road",
+   "waypoints": [],
+   "status": "open",
+   "tags": [],
+   "distanceKm": 141,
+   "distanceSource": "great-circle x detour factor"
+  },
+  {
+   "id": "road:JED-MKH",
+   "a": "JED",
+   "b": "MKH",
+   "mode": "road",
+   "waypoints": [],
+   "status": "open",
+   "tags": [],
+   "distanceKm": 84,
+   "distanceSource": "great-circle x detour factor"
+  },
+  {
+   "id": "road:MKH-TAF",
+   "a": "MKH",
+   "b": "TAF",
+   "mode": "road",
+   "waypoints": [],
+   "status": "open",
+   "tags": [],
+   "distanceKm": 77,
+   "distanceSource": "great-circle x detour factor"
+  },
+  {
+   "id": "road:JED-MED",
+   "a": "JED",
+   "b": "MED",
+   "mode": "road",
+   "waypoints": [],
+   "status": "open",
+   "tags": [],
+   "distanceKm": 411,
+   "distanceSource": "great-circle x detour factor"
+  },
+  {
+   "id": "road:KAP-YNB",
+   "a": "KAP",
+   "b": "YNB",
+   "mode": "road",
+   "waypoints": [],
+   "status": "open",
+   "tags": [],
+   "distanceKm": 250,
+   "distanceSource": "great-circle x detour factor"
+  },
+  {
+   "id": "road:YNB-MED",
+   "a": "YNB",
+   "b": "MED",
+   "mode": "road",
+   "waypoints": [],
+   "status": "open",
+   "tags": [],
+   "distanceKm": 198,
+   "distanceSource": "great-circle x detour factor"
+  },
+  {
+   "id": "road:YNB-NEO",
+   "a": "YNB",
+   "b": "NEO",
+   "mode": "road",
+   "waypoints": [
+    [
+     37.3,
+     25
+    ],
+    [
+     36.5,
+     26.2
+    ]
+   ],
+   "status": "open",
+   "tags": [],
+   "distanceKm": 531,
+   "distanceSource": "great-circle x detour factor"
+  },
+  {
+   "id": "road:NEO-TBK",
+   "a": "NEO",
+   "b": "TBK",
+   "mode": "road",
+   "waypoints": [],
+   "status": "open",
+   "tags": [],
+   "distanceKm": 177,
+   "distanceSource": "great-circle x detour factor"
+  },
+  {
+   "id": "road:MED-TBK",
+   "a": "MED",
+   "b": "TBK",
+   "mode": "road",
+   "waypoints": [],
+   "status": "open",
+   "tags": [],
+   "distanceKm": 646,
+   "distanceSource": "great-circle x detour factor"
+  },
+  {
+   "id": "road:TBK-JOF",
+   "a": "TBK",
+   "b": "JOF",
+   "mode": "road",
+   "waypoints": [],
+   "status": "open",
+   "tags": [],
+   "distanceKm": 482,
+   "distanceSource": "great-circle x detour factor"
+  },
+  {
+   "id": "road:JOF-HAI",
+   "a": "JOF",
+   "b": "HAI",
+   "mode": "road",
+   "waypoints": [],
+   "status": "open",
+   "tags": [],
+   "distanceKm": 376,
+   "distanceSource": "great-circle x detour factor"
+  },
+  {
+   "id": "road:MED-HAI",
+   "a": "MED",
+   "b": "HAI",
+   "mode": "road",
+   "waypoints": [],
+   "status": "open",
+   "tags": [],
+   "distanceKm": 485,
+   "distanceSource": "great-circle x detour factor"
+  },
+  {
+   "id": "road:MED-QAS",
+   "a": "MED",
+   "b": "QAS",
+   "mode": "road",
+   "waypoints": [],
+   "status": "open",
+   "tags": [],
+   "distanceKm": 591,
+   "distanceSource": "great-circle x detour factor"
+  },
+  {
+   "id": "road:HAI-QAS",
+   "a": "HAI",
+   "b": "QAS",
+   "mode": "road",
+   "waypoints": [],
+   "status": "open",
+   "tags": [],
+   "distanceKm": 320,
+   "distanceSource": "great-circle x detour factor"
+  },
+  {
+   "id": "road:QAS-RDP",
+   "a": "QAS",
+   "b": "RDP",
+   "mode": "road",
+   "waypoints": [],
+   "status": "open",
+   "tags": [],
+   "distanceKm": 410,
+   "distanceSource": "great-circle x detour factor"
+  },
+  {
+   "id": "road:TAF-RDP",
+   "a": "TAF",
+   "b": "RDP",
+   "mode": "road",
+   "waypoints": [],
+   "status": "open",
+   "tags": [],
+   "distanceKm": 920,
+   "distanceSource": "great-circle x detour factor"
+  },
+  {
+   "id": "road:TAF-ABH",
+   "a": "TAF",
+   "b": "ABH",
+   "mode": "road",
+   "waypoints": [],
+   "status": "open",
+   "tags": [],
+   "distanceKm": 492,
+   "distanceSource": "great-circle x detour factor"
+  },
+  {
+   "id": "road:ABH-JZN",
+   "a": "ABH",
+   "b": "JZN",
+   "mode": "road",
+   "waypoints": [],
+   "status": "open",
+   "tags": [],
+   "distanceKm": 181,
+   "distanceSource": "great-circle x detour factor"
+  },
+  {
+   "id": "road:ABH-NJR",
+   "a": "ABH",
+   "b": "NJR",
+   "mode": "road",
+   "waypoints": [],
+   "status": "open",
+   "tags": [],
+   "distanceKm": 233,
+   "distanceSource": "great-circle x detour factor"
+  },
+  {
+   "id": "road:NJR-RDP",
+   "a": "NJR",
+   "b": "RDP",
+   "mode": "road",
+   "waypoints": [
+    [
+     45.4,
+     20.4
+    ]
+   ],
+   "status": "open",
+   "tags": [],
+   "distanceKm": 1034,
+   "distanceSource": "great-circle x detour factor"
+  },
+  {
+   "id": "road:JED-JZN",
+   "a": "JED",
+   "b": "JZN",
+   "mode": "road",
+   "waypoints": [
+    [
+     40.5,
+     20.1
+    ],
+    [
+     41.5,
+     18.5
+    ]
+   ],
+   "status": "open",
+   "tags": [],
+   "distanceKm": 761,
+   "distanceSource": "great-circle x detour factor"
+  },
+  {
+   "id": "road:RDP-HOF",
+   "a": "RDP",
+   "b": "HOF",
+   "mode": "road",
+   "waypoints": [],
+   "status": "open",
+   "tags": [],
+   "distanceKm": 358,
+   "distanceSource": "great-circle x detour factor"
+  },
+  {
+   "id": "road:HOF-DMM",
+   "a": "HOF",
+   "b": "DMM",
+   "mode": "road",
+   "waypoints": [],
+   "status": "open",
+   "tags": [],
+   "distanceKm": 169,
+   "distanceSource": "great-circle x detour factor"
+  },
+  {
+   "id": "road:RDP-DMM",
+   "a": "RDP",
+   "b": "DMM",
+   "mode": "road",
+   "waypoints": [],
+   "status": "open",
+   "tags": [],
+   "distanceKm": 485,
+   "distanceSource": "great-circle x detour factor"
+  },
+  {
+   "id": "road:DMM-JUB",
+   "a": "DMM",
+   "b": "JUB",
+   "mode": "road",
+   "waypoints": [],
+   "status": "open",
+   "tags": [],
+   "distanceKm": 97,
+   "distanceSource": "great-circle x detour factor"
+  },
+  {
+   "id": "road:JUB-RAK",
+   "a": "JUB",
+   "b": "RAK",
+   "mode": "road",
+   "waypoints": [],
+   "status": "open",
+   "tags": [],
+   "distanceKm": 80,
+   "distanceSource": "great-circle x detour factor"
+  },
+  {
+   "id": "road:QAS-JUB",
+   "a": "QAS",
+   "b": "JUB",
+   "mode": "road",
+   "waypoints": [
+    [
+     46.5,
+     26.9
+    ]
+   ],
+   "status": "open",
+   "tags": [],
+   "distanceKm": 699,
+   "distanceSource": "great-circle x detour factor"
+  },
+  {
+   "id": "road:RDP-RLZ",
+   "a": "RDP",
+   "b": "RLZ",
+   "mode": "road",
+   "waypoints": [],
+   "status": "open",
+   "tags": [],
+   "distanceKm": 38,
+   "distanceSource": "great-circle x detour factor"
+  },
+  {
+   "id": "road:RLZ-QAS",
+   "a": "RLZ",
+   "b": "QAS",
+   "mode": "road",
+   "waypoints": [],
+   "status": "open",
+   "tags": [],
+   "distanceKm": 382,
+   "distanceSource": "great-circle x detour factor"
+  },
+  {
+   "id": "rail:DMM-HOF",
+   "a": "DMM",
+   "b": "HOF",
+   "mode": "rail",
+   "waypoints": [],
+   "status": "open",
+   "tags": [],
+   "distanceKm": 155,
+   "distanceSource": "great-circle x detour factor"
+  },
+  {
+   "id": "rail:HOF-RDP",
+   "a": "HOF",
+   "b": "RDP",
+   "mode": "rail",
+   "waypoints": [
+    [
+     48.1,
+     24.9
+    ]
+   ],
+   "status": "open",
+   "tags": [
+    "east-line"
+   ],
+   "distanceKm": 330,
+   "distanceSource": "great-circle x detour factor"
+  },
+  {
+   "id": "rail:RDP-QAS",
+   "a": "RDP",
+   "b": "QAS",
+   "mode": "rail",
+   "waypoints": [
+    [
+     45.4,
+     25.9
+    ]
+   ],
+   "status": "open",
+   "tags": [],
+   "distanceKm": 385,
+   "distanceSource": "great-circle x detour factor"
+  },
+  {
+   "id": "rail:RAK-QAS",
+   "a": "RAK",
+   "b": "QAS",
+   "mode": "rail",
+   "waypoints": [
+    [
+     47.3,
+     27.25
+    ],
+    [
+     45.2,
+     26.6
+    ]
+   ],
+   "status": "open",
+   "tags": [],
+   "distanceKm": 603,
+   "distanceSource": "great-circle x detour factor"
+  },
+  {
+   "id": "rail:QAS-HAI",
+   "a": "QAS",
+   "b": "HAI",
+   "mode": "rail",
+   "waypoints": [],
+   "status": "open",
+   "tags": [],
+   "distanceKm": 293,
+   "distanceSource": "great-circle x detour factor"
+  },
+  {
+   "id": "rail:HAI-JOF",
+   "a": "HAI",
+   "b": "JOF",
+   "mode": "rail",
+   "waypoints": [],
+   "status": "open",
+   "tags": [],
+   "distanceKm": 345,
+   "distanceSource": "great-circle x detour factor"
+  },
+  {
+   "id": "rail:JED-RDP",
+   "a": "JED",
+   "b": "RDP",
+   "mode": "rail",
+   "waypoints": [
+    [
+     41.6,
+     22.4
+    ],
+    [
+     44.2,
+     23.8
+    ]
+   ],
+   "status": "planned",
+   "tags": [
+    "landbridge"
+   ],
+   "distanceKm": 962,
+   "distanceSource": "great-circle x detour factor"
+  },
+  {
+   "id": "rail:DMM-JUB",
+   "a": "DMM",
+   "b": "JUB",
+   "mode": "rail",
+   "waypoints": [
+    [
+     49.85,
+     26.8
+    ]
+   ],
+   "status": "planned",
+   "tags": [
+    "landbridge"
+   ],
+   "distanceKm": 90,
+   "distanceSource": "great-circle x detour factor"
+  },
+  {
+   "id": "sea:JED-KAP",
+   "a": "JED",
+   "b": "KAP",
+   "mode": "sea",
+   "waypoints": [
+    [
+     38.95,
+     22
+    ]
+   ],
+   "status": "open",
+   "tags": [],
+   "distanceKm": 131,
+   "distanceSource": "great-circle x detour factor"
+  },
+  {
+   "id": "sea:KAP-YNB",
+   "a": "KAP",
+   "b": "YNB",
+   "mode": "sea",
+   "waypoints": [
+    [
+     38.45,
+     23.3
+    ]
+   ],
+   "status": "open",
+   "tags": [],
+   "distanceKm": 222,
+   "distanceSource": "great-circle x detour factor"
+  },
+  {
+   "id": "sea:YNB-NEO",
+   "a": "YNB",
+   "b": "NEO",
+   "mode": "sea",
+   "waypoints": [
+    [
+     36.8,
+     25.2
+    ],
+    [
+     35.9,
+     26.5
+    ]
+   ],
+   "status": "open",
+   "tags": [],
+   "distanceKm": 481,
+   "distanceSource": "great-circle x detour factor"
+  },
+  {
+   "id": "sea:JED-JZN",
+   "a": "JED",
+   "b": "JZN",
+   "mode": "sea",
+   "waypoints": [
+    [
+     39.6,
+     20.2
+    ],
+    [
+     40.6,
+     18.6
+    ],
+    [
+     41.7,
+     17.2
+    ]
+   ],
+   "status": "open",
+   "tags": [],
+   "distanceKm": 698,
+   "distanceSource": "great-circle x detour factor"
+  },
+  {
+   "id": "sea:DMM-JUB",
+   "a": "DMM",
+   "b": "JUB",
+   "mode": "sea",
+   "waypoints": [
+    [
+     50.05,
+     26.95
+    ]
+   ],
+   "status": "open",
+   "tags": [],
+   "distanceKm": 99,
+   "distanceSource": "great-circle x detour factor"
+  },
+  {
+   "id": "sea:JUB-RAK",
+   "a": "JUB",
+   "b": "RAK",
+   "mode": "sea",
+   "waypoints": [
+    [
+     49.6,
+     27.4
+    ]
+   ],
+   "status": "open",
+   "tags": [],
+   "distanceKm": 85,
+   "distanceSource": "great-circle x detour factor"
+  },
+  {
+   "id": "sea:JED-DMM",
+   "a": "JED",
+   "b": "DMM",
+   "mode": "sea",
+   "waypoints": [
+    [
+     38.7,
+     19.8
+    ],
+    [
+     40.3,
+     16.5
+    ],
+    [
+     42.2,
+     13.9
+    ],
+    [
+     43.35,
+     12.6
+    ],
+    [
+     45.5,
+     12.3
+    ],
+    [
+     50,
+     13.6
+    ],
+    [
+     54.5,
+     15.6
+    ],
+    [
+     57.5,
+     17.4
+    ],
+    [
+     59,
+     19.5
+    ],
+    [
+     60.2,
+     21.8
+    ],
+    [
+     59.6,
+     23.5
+    ],
+    [
+     57.6,
+     24.9
+    ],
+    [
+     56.5,
+     26.5
+    ],
+    [
+     55,
+     26.4
+    ],
+    [
+     52.8,
+     26.5
+    ],
+    [
+     51.3,
+     26.9
+    ],
+    [
+     50.6,
+     26.7
+    ]
+   ],
+   "status": "open",
+   "tags": [
+    "bab-el-mandeb"
+   ],
+   "distanceKm": 5042,
+   "distanceSource": "great-circle x detour factor"
+  }
+ ],
+ "scenarios": [
+  {
+   "id": "landbridge",
+   "label": {
+    "en": "Saudi Landbridge open",
+    "ar": "تشغيل الجسر البري السعودي"
+   },
+   "description": {
+    "en": "Planned rail: Jeddah–Riyadh and Dammam–Jubail",
+    "ar": "سكة حديد مخطط لها: جدة–الرياض والدمام–الجبيل"
+   },
+   "openPlannedTags": [
+    "landbridge"
+   ]
+  },
+  {
+   "id": "red-sea",
+   "label": {
+    "en": "Red Sea shipping disruption",
+    "ar": "اضطراب الملاحة في البحر الأحمر"
+   },
+   "description": {
+    "en": "Closes the sea route around the peninsula via Bab el-Mandeb",
+    "ar": "إغلاق الطريق البحري حول الجزيرة عبر باب المندب"
+   },
+   "closeEdgeTags": [
+    "bab-el-mandeb"
+   ]
+  },
+  {
+   "id": "east-rail-outage",
+   "label": {
+    "en": "Riyadh–Al-Ahsa rail outage",
+    "ar": "توقف قطار الرياض–الأحساء"
+   },
+   "description": {
+    "en": "East line between Hofuf and Riyadh Dry Port is down",
+    "ar": "توقف الخط الشرقي بين الهفوف وميناء الرياض الجاف"
+   },
+   "closeEdgeTags": [
+    "east-line"
+   ]
+  },
+  {
+   "id": "jeddah-congestion",
+   "label": {
+    "en": "Jeddah port congestion",
+    "ar": "ازدحام ميناء جدة"
+   },
+   "description": {
+    "en": "+48 h waiting at Jeddah Islamic Port",
+    "ar": "انتظار إضافي ٤٨ ساعة في ميناء جدة الإسلامي"
+   },
+   "nodeDelayHours": {
+    "JED": 48
+   }
+  }
+ ]
+}
