@@ -1,0 +1,21 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <IsPackable>false</IsPackable>
+    <IsTestProject>true</IsTestProject>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.11.1" />
+    <PackageReference Include="MSTest.TestAdapter" Version="3.6.1" />
+    <PackageReference Include="MSTest.TestFramework" Version="3.6.1" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\Wasl.Routing\Wasl.Routing.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- The same network file the website uses, so both engines are tested against one source of truth. -->
+    <None Include="..\..\web\data\network.json" Link="network.json" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>
