@@ -1,7 +1,9 @@
 // Optional Wasl API client. Set <meta name="wasl-api" content="https://your-api-host"> in index.html to enable.
 // When the API is missing or down, the UI uses the in-browser engine (routing.js), so the demo never breaks.
 const meta = document.querySelector('meta[name="wasl-api"]');
-export const apiBase = (meta?.content ?? '').trim().replace(/\/$/, '');
+// On localhost with no meta value, try the API's local dev address (dotnet run) automatically.
+const localDev = ['localhost', '127.0.0.1'].includes(location.hostname) ? 'http://localhost:5080' : '';
+export const apiBase = ((meta?.content ?? '').trim() || localDev).replace(/\/$/, '');
 
 async function call(path, init = {}, timeoutMs = 6000) {
   const ctl = new AbortController();
