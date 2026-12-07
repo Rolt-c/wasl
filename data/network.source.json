@@ -1,20 +1,138 @@
 {
- "version": "1.0.0",
+ "version": "1.1.0",
+ "sources": {
+  "road.costPerTeuKm": {
+   "status": "sourced",
+   "note": {
+    "en": "Calibrated to about SAR 2,500 per container, Jeddah to Riyadh (Oct 2026 quote)",
+    "ar": "معايَر على نحو ٢٥٠٠ ريال للحاوية من جدة إلى الرياض (عرض أكتوبر ٢٠٢٦)"
+   },
+   "url": "https://buzyb.biz/lcl-shipment-saudi-arabia/",
+   "label": "Buzyb"
+  },
+  "rail.costPerTeuKm": {
+   "status": "sourced",
+   "note": {
+    "en": "SR 666 per 20 ft round trip Dammam–Riyadh Dry Port, about 566 km (tariff from 1 Mar 2026)",
+    "ar": "٦٦٦ ريالاً للحاوية ٢٠ قدماً ذهاباً وإياباً بين الدمام وميناء الرياض الجاف (تعرفة ١ مارس ٢٠٢٦)"
+   },
+   "url": "https://www.saudiglobalports.com.sa/PDFS/SGP%20Intermodal%20-Announcement%20on%20Dry%20Port%20Tariff%20wef%2001Mar2026%20(Final).pdf",
+   "label": "SGP Intermodal tariff"
+  },
+  "rail.switchHandlingSar": {
+   "status": "sourced",
+   "note": {
+    "en": "Two lifts at SR 64 per move",
+    "ar": "رفعتان بسعر ٦٤ ريالاً للحركة"
+   },
+   "url": "https://www.saudiglobalports.com.sa/PDFS/SGP%20Intermodal%20-Announcement%20on%20Dry%20Port%20Tariff%20wef%2001Mar2026%20(Final).pdf",
+   "label": "SGP Intermodal tariff"
+  },
+  "road.co2KgPerTeuKm": {
+   "status": "sourced",
+   "note": {
+    "en": "GLEC v3.0: 0.095 kg CO2e per t-km x 10 t per TEU",
+    "ar": "إطار GLEC: ‏0.095 كغ لكل طن-كم × ١٠ أطنان للحاوية"
+   },
+   "url": "https://www.climatiq.io/data/emission-factor/3e0ca9a2-9ad3-4634-b241-6b484e7bf040",
+   "label": "GLEC via Climatiq"
+  },
+  "rail.co2KgPerTeuKm": {
+   "status": "sourced",
+   "note": {
+    "en": "GLEC v3.0: 0.0302 kg CO2e per t-km x 10 t per TEU",
+    "ar": "إطار GLEC: ‏0.0302 كغ لكل طن-كم × ١٠ أطنان للحاوية"
+   },
+   "url": "https://climatiq.io/data/emission-factor/be43e9e9-3239-4537-a6da-23fa31ab611e",
+   "label": "GLEC via Climatiq"
+  },
+  "sea.co2KgPerTeuKm": {
+   "status": "sourced",
+   "note": {
+    "en": "GLEC: 0.0761 kg CO2e per TEU-km, container ship global average",
+    "ar": "إطار GLEC: ‏0.0761 كغ لكل حاوية-كم، متوسط سفن الحاويات"
+   },
+   "url": "https://www.climatiq.io/data/emission-factor/465b6943-a184-4d63-9d85-e80ef30c246d",
+   "label": "GLEC via Climatiq"
+  }
+ },
+ "facts": [
+  {
+   "title": {
+    "en": "8.32 million TEU through Saudi ports in 2025",
+    "ar": "٨٫٣٢ مليون حاوية عبر الموانئ السعودية في ٢٠٢٥"
+   },
+   "body": {
+    "en": "Up 10.6% on 2024. Jeddah Islamic Port handled about half.",
+    "ar": "بزيادة ١٠٫٦٪ عن ٢٠٢٤. تولّى ميناء جدة الإسلامي نحو النصف."
+   },
+   "url": "https://www.argaam.com/en/article/articledetail/id/1873269",
+   "label": "Argaam, citing Mawani"
+  },
+  {
+   "title": {
+    "en": "Hormuz closed since 28 Feb 2026",
+    "ar": "مضيق هرمز مغلق منذ ٢٨ فبراير ٢٠٢٦"
+   },
+   "body": {
+    "en": "Transits fell 95% (74 to 3.6 a day). Dammam ship calls are down 53% in 2026.",
+    "ar": "انخفض العبور ٩٥٪ (من ٧٤ إلى ٣٫٦ يومياً). وتراجعت زيارات السفن لميناء الدمام ٥٣٪ في ٢٠٢٦."
+   },
+   "url": "https://www.mdpi.com/2071-1050/18/18/9534",
+   "label": "MDPI Sustainability"
+  },
+  {
+   "title": {
+    "en": "Bab el-Mandeb shut since Sept 2026",
+    "ar": "باب المندب مغلق منذ سبتمبر ٢٠٢٦"
+   },
+   "body": {
+    "en": "After the Houthis seized Mokha. Red Sea ports are still reachable through Suez.",
+    "ar": "بعد سيطرة الحوثيين على المخا. ما زال الوصول إلى موانئ البحر الأحمر ممكناً عبر السويس."
+   },
+   "url": "https://www.fastmarkets.com/insights/regional-conflict-realigned-gulf-commodity-shipping-in-2026-what-comes-next/",
+   "label": "Fastmarkets"
+  },
+  {
+   "title": {
+    "en": "Jeddah record: 582,900 TEU in October 2026",
+    "ar": "رقم قياسي لجدة: ٥٨٢٬٩٠٠ حاوية في أكتوبر ٢٠٢٦"
+   },
+   "body": {
+    "en": "Jeddah is now the main gateway, with a land leg to Riyadh and the Eastern Province.",
+    "ar": "أصبحت جدة البوابة الرئيسية مع نقل بري إلى الرياض والمنطقة الشرقية."
+   },
+   "url": "https://saudigazette.com.sa/article/666124/saudi-arabia/container-handling-at-saudi-ports-rises-14-in-october-jeddah-islamic-port-sets-a-record",
+   "label": "Saudi Gazette"
+  },
+  {
+   "title": {
+    "en": "Landbridge: about SR 100 bn, due by 2034",
+    "ar": "الجسر البري: نحو ١٠٠ مليار ريال بحلول ٢٠٣٤"
+   },
+   "body": {
+    "en": "1,500+ km of new track, with a 900 km Riyadh–Jeddah core line, delivered in phases.",
+    "ar": "أكثر من ١٥٠٠ كم من السكك الجديدة، منها خط رئيسي ٩٠٠ كم بين الرياض وجدة، تُنفّذ على مراحل."
+   },
+   "url": "https://guest.meed.com/saudi-landbridge-rail-scheme-to-be-delivered-by-2034/",
+   "label": "MEED"
+  }
+ ],
  "note": "Illustrative network. Coordinates approximate; costs, speeds and CO2 factors are assumptions. See docs/sources.md.",
  "modes": {
   "road": {
    "speedKmh": 62,
-   "costPerTeuKm": 3.1,
+   "costPerTeuKm": 2.3,
    "switchHandlingSar": 250,
    "switchHours": 1,
-   "co2KgPerTeuKm": 0.85,
+   "co2KgPerTeuKm": 0.95,
    "detourFactor": 1.22,
    "restFactor": 1.2
   },
   "rail": {
    "speedKmh": 55,
-   "costPerTeuKm": 1.25,
-   "switchHandlingSar": 450,
+   "costPerTeuKm": 1.18,
+   "switchHandlingSar": 128,
    "switchHours": 8,
    "co2KgPerTeuKm": 0.3,
    "detourFactor": 1.12,
@@ -25,7 +143,7 @@
    "costPerTeuKm": 0.42,
    "switchHandlingSar": 700,
    "switchHours": 18,
-   "co2KgPerTeuKm": 0.16,
+   "co2KgPerTeuKm": 0.076,
    "detourFactor": 1.08,
    "restFactor": 1.0
   }
@@ -1164,7 +1282,8 @@
    ],
    "status": "open",
    "tags": [
-    "bab-el-mandeb"
+    "bab-el-mandeb",
+    "hormuz"
    ]
   }
  ],
@@ -1176,22 +1295,36 @@
     "ar": "تشغيل الجسر البري السعودي"
    },
    "description": {
-    "en": "Planned rail: Jeddah–Al-Khumrah–Riyadh and Dammam–Jubail",
-    "ar": "سكة حديد مخطط لها: جدة–الخمرة–الرياض والدمام–الجبيل"
+    "en": "Planned for 2034 (about SR 100 bn). Opens rail Jeddah–Al-Khumrah–Riyadh and Dammam–Jubail.",
+    "ar": "مخطط له بحلول ٢٠٣٤ (نحو ١٠٠ مليار ريال). يفتح سكة جدة–الخمرة–الرياض والدمام–الجبيل."
    },
    "openPlannedTags": [
     "landbridge"
    ]
   },
   {
-   "id": "red-sea",
+   "id": "hormuz",
    "label": {
-    "en": "Red Sea shipping disruption",
-    "ar": "اضطراب الملاحة في البحر الأحمر"
+    "en": "Strait of Hormuz closed",
+    "ar": "إغلاق مضيق هرمز"
    },
    "description": {
-    "en": "Closes the sea route around the peninsula via Bab el-Mandeb",
-    "ar": "إغلاق الطريق البحري حول الجزيرة عبر باب المندب"
+    "en": "Closed since 28 Feb 2026. No sea route into the Gulf ports from outside.",
+    "ar": "مغلق منذ ٢٨ فبراير ٢٠٢٦. لا طريق بحري إلى موانئ الخليج من الخارج."
+   },
+   "closeEdgeTags": [
+    "hormuz"
+   ]
+  },
+  {
+   "id": "red-sea",
+   "label": {
+    "en": "Bab el-Mandeb closed",
+    "ar": "إغلاق باب المندب"
+   },
+   "description": {
+    "en": "Shut to Saudi cargo since Sept 2026. No sea route around the south of the peninsula.",
+    "ar": "مغلق أمام البضائع السعودية منذ سبتمبر ٢٠٢٦. لا طريق بحري حول جنوب الجزيرة."
    },
    "closeEdgeTags": [
     "bab-el-mandeb"

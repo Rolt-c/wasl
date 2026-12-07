@@ -6,7 +6,7 @@ public sealed record PlanInput
     public string To { get; init; } = "";
     public string Cargo { get; init; } = "dry";
     public int Teu { get; init; } = 1;
-    public double DwellHours { get; init; } = 36;
+    public double DwellHours { get; init; } = 72;
     public List<string> Scenarios { get; init; } = [];
     public List<string> ClosedNodes { get; init; } = [];
     /// <summary>Per-mode overrides, e.g. { "road": { "costPerTeuKm": 2.5 } }.</summary>

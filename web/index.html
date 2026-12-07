@@ -17,15 +17,15 @@
 <header class="top">
   <div>
     <h1><span data-t="title">Wasl</span> <span class="sub">· <span data-t="subtitle">multimodal route planner</span></span></h1>
-    <p data-t="lede">Compare truck, rail and sea routes between Saudi seaports, dry ports, logistics zones and major cities, ranked by time, cost and CO₂, with disruption scenarios.</p>
+    <p data-t="lede">Compare truck, rail and sea routes across Saudi Arabia by time, cost and CO₂.</p>
   </div>
   <div class="topr">
     <button class="pillbtn" id="theme" type="button">Theme: auto</button>
     <button class="pillbtn" id="lang" type="button" data-t="lang">العربية</button>
-    <span class="tag" id="engine" data-t="engineLocal">Engine: in your browser</span>
   </div>
-  <p class="tag wide" data-t="pill">Independent prototype — not affiliated with any government entity. Network and cost figures are illustrative.</p>
 </header>
+
+<div class="cond" id="cond"></div>
 
 <main class="app">
   <div class="mapw" id="mapw">
@@ -49,18 +49,31 @@
       <label class="f"><span data-t="to">To</span><select id="to"></select></label>
     </div>
     <button class="lnk" id="swap" type="button" data-t="swap">Swap from and to</button>
-    <div class="r2">
-      <label class="f"><span data-t="cargo">Cargo</span><select id="cargo"></select></label>
-      <label class="f"><span data-t="teu">Containers (TEU)</span><input id="teu" type="number" min="1" max="5000" inputmode="numeric"></label>
+    <div class="f"><span data-t="scenarios">Conditions</span>
+      <div class="chips" id="scs"></div>
+      <button class="lnk" id="today" type="button" data-t="todayBtn">Use today's conditions (Dec 2026)</button>
     </div>
-    <label class="f"><span><span data-t="dwell">Port dwell &amp; customs at origin</span>: <b class="num" id="dwv"></b></span><input id="dwell" type="range" min="0" max="120" step="6"></label>
-    <fieldset id="scs"><legend data-t="scenarios">Scenarios</legend></fieldset>
-    <div class="f"><span data-t="mapTap">Map tap</span>
-      <div class="seg" id="tap" role="group">
-        <button type="button" data-v="from" data-t="setFrom">Set from</button><button type="button" data-v="to" data-t="setTo">Set to</button><button type="button" data-v="close" data-t="closeNode">Close node</button>
+    <details class="more" id="moreCargo">
+      <summary><span data-t="cargoTiming">Cargo and timing</span><small id="cargoSum"></small></summary>
+      <div class="moreb">
+        <div class="r2">
+          <label class="f"><span data-t="cargo">Cargo</span><select id="cargo"></select></label>
+          <label class="f"><span data-t="teu">Containers (TEU)</span><input id="teu" type="number" min="1" max="5000" inputmode="numeric"></label>
+        </div>
+        <label class="f"><span><span data-t="dwell">Port dwell &amp; customs at origin</span>: <b class="num" id="dwv"></b></span><input id="dwell" type="range" min="0" max="240" step="6"></label>
       </div>
-    </div>
-    <button class="lnk" id="reset" type="button" data-t="reset">Reset scenarios and closures</button>
+    </details>
+    <details class="more">
+      <summary><span data-t="mapTools">Map tools</span></summary>
+      <div class="moreb">
+        <div class="f"><span data-t="mapTap">Map tap</span>
+          <div class="seg" id="tap" role="group">
+            <button type="button" data-v="from" data-t="setFrom">Set from</button><button type="button" data-v="to" data-t="setTo">Set to</button><button type="button" data-v="close" data-t="closeNode">Close node</button>
+          </div>
+        </div>
+        <button class="lnk" id="reset" type="button" data-t="reset">Reset scenarios and closures</button>
+      </div>
+    </details>
   </section>
 </main>
 
@@ -68,35 +81,43 @@
   <h2 class="ins" id="ins"></h2>
   <div id="warn"></div>
   <div class="opts" id="opts"></div>
-  <div class="two">
-    <div class="card"><h3 data-t="ledger">Route ledger</h3><ul class="legs" id="legs"></ul></div>
-    <div class="card"><h3 data-t="vsTruck">Against trucking the whole way</h3><div class="bars" id="bars"></div></div>
+
+  <div class="tabs" role="tablist" id="tabs">
+    <button role="tab" type="button" data-tab="route" data-t="tabRoute">Route</button>
+    <button role="tab" type="button" data-tab="compare" data-t="tabCompare">Against truck</button>
+    <button role="tab" type="button" data-tab="trade" data-t="tabTrade">Time vs cost</button>
+    <button role="tab" type="button" data-tab="scen" data-t="tabScen">What if</button>
+    <button role="tab" type="button" data-tab="data" data-t="tabData">Data &amp; sources</button>
   </div>
-  <div class="two">
-    <div class="card"><h3 data-t="scatter">Time against cost</h3><p class="note" data-t="scatterNote"></p><div class="fig" id="scw"><svg id="scatter" role="img" aria-label="Scatter of route time against cost"></svg></div></div>
-    <div class="card"><h3 data-t="compare">Scenario compare</h3>
-      <label class="f"><span data-t="compareWith">Compare the current plan with</span><select id="cmpSel"></select></label>
-      <div id="cmp"></div>
-    </div>
+  <div class="panel card" role="tabpanel" data-panel="route"><ul class="legs" id="legs"></ul></div>
+  <div class="panel card" role="tabpanel" data-panel="compare" hidden><div class="bars" id="bars"></div></div>
+  <div class="panel card" role="tabpanel" data-panel="trade" hidden><p class="note" data-t="scatterNote"></p><div class="fig" id="scw"><svg id="scatter" role="img" aria-label="Scatter of route time against cost"></svg></div></div>
+  <div class="panel card" role="tabpanel" data-panel="scen" hidden>
+    <label class="f"><span data-t="compareWith">Compare the current plan with</span><select id="cmpSel"></select></label>
+    <div id="cmp"></div>
   </div>
+  <div class="panel card" role="tabpanel" data-panel="data" hidden>
+    <h3 data-t="context">What's happening in Saudi freight</h3>
+    <div class="facts" id="facts"></div>
+    <h3 data-t="assumptions">Model values</h3>
+    <p class="note" data-t="asmNote"></p>
+    <div class="scroll"><table id="asm"></table></div>
+    <button class="lnk" id="asmReset" type="button" data-t="resetAsm">Reset to defaults</button>
+    <p class="note"><span id="engine" data-t="engineLocal">Engine: in your browser</span> · <span data-t="pill">Independent prototype — not affiliated with any government entity.</span></p>
+  </div>
+
   <div class="act">
-    <button class="btn" id="copy" type="button" data-t="copy">Copy summary</button>
-    <button class="btn g" id="share" type="button" data-t="share">Copy share link</button>
+    <button class="btn" id="share" type="button" data-t="share">Copy share link</button>
+    <button class="btn g" id="copy" type="button" data-t="copy">Copy summary</button>
     <button class="btn g" id="png" type="button" data-t="png">Export PNG</button>
     <button class="btn g" id="pdf" type="button" data-t="pdf">Print / PDF</button>
     <button class="btn g" id="save" type="button" data-t="saveApi" hidden>Save &amp; get short link</button>
     <span class="note" id="msg"></span>
   </div>
   <textarea id="cpbox" hidden aria-label="Text to copy"></textarea>
-  <details class="card" id="asmBox">
-    <summary data-t="assumptions">Model assumptions</summary>
-    <p class="note" data-t="asmNote"></p>
-    <div class="scroll"><table id="asm"></table></div>
-    <button class="lnk" id="asmReset" type="button" data-t="resetAsm">Reset to defaults</button>
-  </details>
 </section>
 
-<footer class="foot"><span>Wasl · <a href="https://github.com/Rolt-c/wasl">Source on GitHub</a> · Built by <a href="https://rolt-c.github.io/">Alwaleed</a></span></footer>
+<footer class="foot"><span><span data-t="pill">Independent prototype — not affiliated with any government entity.</span> · <a href="https://github.com/Rolt-c/wasl">Source on GitHub</a> · Built by <a href="https://rolt-c.github.io/">Alwaleed</a></span></footer>
 
 <script type="module" src="js/ui.js"></script>
 </body>

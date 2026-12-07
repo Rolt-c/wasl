@@ -46,7 +46,7 @@ export function normalizeInput(net, input) {
     from: input.from, to: input.to,
     cargo: net.cargo[input.cargo] ? input.cargo : 'dry',
     teu: Math.max(1, Math.round(+input.teu || 1)),
-    dwellHours: Math.max(0, +(input.dwellHours ?? 36)),
+    dwellHours: Math.max(0, +(input.dwellHours ?? 72)),
     scenarios: (input.scenarios ?? []).filter((id) => net.scenarios.some((s) => s.id === id)),
     closedNodes: input.closedNodes ?? [],
     modeOverrides: input.modeOverrides ?? {},

@@ -28,9 +28,10 @@ try {
   throw e;
 }
 
-const DEF = { from: 'JED', to: 'DMM', cargo: 'dry', teu: 20, dwell: 36, sc: [], closed: [], tap: 'to', lang: 'en', ov: {}, cmp: '', theme: 'auto' };
+const DEF = { from: 'JED', to: 'DMM', cargo: 'dry', teu: 20, dwell: 72, sc: ['hormuz', 'red-sea'], closed: [], tap: 'to', lang: 'en', ov: {}, cmp: '', theme: 'auto', tab: 'route' };
+const TODAY = ['hormuz', 'red-sea'];
 let S = structuredClone(DEF);
-try { const s = JSON.parse(localStorage.getItem('wasl-v2') || 'null'); if (s) S = { ...S, ...s }; } catch {}
+try { const s = JSON.parse(localStorage.getItem('wasl-v3') || 'null'); if (s) S = { ...S, ...s }; } catch {}
 let R = null, SEL = null, sel = null, useApi = false, lastHash = '', token = 0, query = '', realOn = false;
 
 // ---------- hash (shareable URL) ----------
@@ -57,7 +58,7 @@ function readHash() {
   return p.get('plan');
 }
 function persist() {
-  try { localStorage.setItem('wasl-v2', JSON.stringify(S)); } catch {}
+  try { localStorage.setItem('wasl-v3', JSON.stringify(S)); } catch {}
   lastHash = toHash();
   try { history.replaceState(null, '', lastHash); } catch {}
 }
@@ -105,11 +106,9 @@ function buildControls() {
   const groups = [['seaports', 'seaport'], ['dryports', 'dryport'], ['zones', 'logistics_zone'], ['cities', 'city']];
   fillPlaces();
   $('#cargo').innerHTML = Object.entries(net.cargo).map(([k, c]) => `<option value="${k}">${esc(textOf(c.name))}</option>`).join('');
-  $('#scs').innerHTML = `<legend>${esc(t('scenarios'))}</legend>` + net.scenarios.map((s) =>
-    `<label class="chk"><input type="checkbox" data-sc="${s.id}"><span>${esc(textOf(s.label))}<small>${esc(textOf(s.description))}</small></span></label>`).join('');
-  $('#asm').innerHTML = `<thead><tr><th>${esc(t('mode'))}</th>${PARAMS.map(([, k]) => `<th>${esc(t(k))}</th>`).join('')}</tr></thead><tbody>` +
-    Object.keys(net.modes).map((m) => `<tr><td>${esc(modeName(m))}</td>${PARAMS.map(([p]) =>
-      `<td class="n"><input type="number" step="any" min="0" data-m="${m}" data-p="${p}" aria-label="${esc(modeName(m))} ${esc(p)}"></td>`).join('')}</tr>`).join('') + '</tbody>';
+  $('#scs').innerHTML = net.scenarios.map((s) =>
+    `<button type="button" class="chip" data-sc="${s.id}" aria-pressed="false" title="${esc(textOf(s.description))}">${esc(textOf(s.label))}</button>`).join('');
+  renderData();
   $('#q').placeholder = t('findPh');
   applyTheme();
   $('#realBtn').textContent = t(realOn ? 'chartMap' : 'realMap');
@@ -126,6 +125,17 @@ function fillPlaces() {
   $('#from').innerHTML = opts(S.from); $('#to').innerHTML = opts(S.to);
   $('#from').value = S.from; $('#to').value = S.to;
 }
+function renderData() {
+  $('#facts').innerHTML = (net.facts ?? []).map((f) => `<details><summary>${esc(textOf(f.title))}</summary><p>${esc(textOf(f.body))}</p><a class="srcl" href="${esc(f.url)}" target="_blank" rel="noopener">${esc(t('source'))}: ${esc(f.label)}</a></details>`).join('');
+  const rows = [];
+  for (const m of Object.keys(net.modes)) for (const [p, k] of PARAMS) {
+    const src = net.sources?.[`${m}.${p}`];
+    rows.push(`<tr><td>${esc(modeName(m))} · ${esc(t(k))}</td><td class="n"><input type="number" step="any" min="0" data-m="${m}" data-p="${p}" aria-label="${esc(modeName(m))} ${esc(t(k))}"></td>
+      <td>${src ? `<span class="badge ok">${esc(t('sourced'))}</span>` : `<span class="badge as">${esc(t('assumption'))}</span>`}</td>
+      <td>${src ? `<details><summary class="srcl">${esc(src.label)}</summary><p class="srcl">${esc(textOf(src.note))}</p><a class="srcl" href="${esc(src.url)}" target="_blank" rel="noopener">${esc(t('readMore'))}</a></details>` : ''}</td></tr>`);
+  }
+  $('#asm').innerHTML = `<thead><tr><th>${esc(t('param'))}</th><th>${esc(t('value'))}</th><th></th><th>${esc(t('source'))}</th></tr></thead><tbody>${rows.join('')}</tbody>`;
+}
 function applyTheme() {
   if (S.theme === 'auto') delete document.documentElement.dataset.theme; else document.documentElement.dataset.theme = S.theme;
   $('#theme').textContent = t({ auto: 'themeAuto', light: 'themeLight', dark: 'themeDark' }[S.theme] ?? 'themeAuto');
@@ -133,7 +143,16 @@ function applyTheme() {
 function syncControls() {
   $('#from').value = S.from; $('#to').value = S.to; $('#cargo').value = S.cargo; $('#teu').value = S.teu;
   $('#dwell').value = S.dwell; $('#dwv').textContent = `${S.dwell} ${t('h')}`;
-  for (const c of document.querySelectorAll('[data-sc]')) c.checked = S.sc.includes(c.dataset.sc);
+  for (const c of document.querySelectorAll('[data-sc]')) c.setAttribute('aria-pressed', S.sc.includes(c.dataset.sc));
+  const isToday = TODAY.every((x) => S.sc.includes(x)) && S.sc.length === TODAY.length;
+  $('#today').hidden = isToday;
+  $('#cargoSum').textContent = `${textOf(net.cargo[S.cargo].name)} · ${S.teu} TEU · ${S.dwell} ${t('h')}`;
+  const act = net.scenarios.filter((s) => S.sc.includes(s.id));
+  $('#cond').innerHTML = act.length
+    ? `<div><details><summary><b>${esc(t('condShowing'))}</b> ${act.map((s) => esc(textOf(s.label))).join(' · ')}</summary><ul>${act.map((s) => `<li>${esc(textOf(s.description))}</li>`).join('')}</ul></details></div>`
+    : `<div>${esc(t('condNormal'))}</div>`;
+  for (const b of document.querySelectorAll('#tabs [data-tab]')) b.setAttribute('aria-selected', b.dataset.tab === S.tab);
+  for (const p of document.querySelectorAll('[data-panel]')) p.hidden = p.dataset.panel !== S.tab;
   for (const b of document.querySelectorAll('#tap button')) b.setAttribute('aria-pressed', b.dataset.v === S.tap);
   $('#mhint').textContent = t({ from: 'hintFrom', to: 'hintTo', close: 'hintClose' }[S.tap]);
   for (const i of document.querySelectorAll('#asm input')) i.value = S.ov[i.dataset.m]?.[i.dataset.p] ?? net.modes[i.dataset.m][i.dataset.p];
@@ -191,7 +210,8 @@ function insight() {
     return `${modes} ${t('insFromTo', { a, b })} ${ph.join(t('and'))} ${t('insAgainst')}${tt}.`;
   }
   if (B) {
-    const alt = R.options.filter((x) => x.signature !== r.signature).sort((x, y) => x.totalCo2Kg - y.totalCo2Kg)[0];
+    const better = (x) => x.totalCostSar <= r.totalCostSar && x.totalCo2Kg <= r.totalCo2Kg;
+    const alt = R.options.filter((x) => x.signature !== r.signature).sort((x, y) => (better(y) - better(x)) || (x.totalCo2Kg - y.totalCo2Kg))[0];
     return t('insTruckBest', { a, b, t: `<em>${fmtHours(r.totalHours)}</em>` }) +
       (alt ? t(alt.totalCostSar <= r.totalCostSar ? 'insAltSaves' : 'insAltCosts', { m: esc(modesOf(alt, ' + ').toLowerCase()), c: fmtSar(Math.abs(r.totalCostSar - alt.totalCostSar)), p: pct(alt.totalCo2Kg, r.totalCo2Kg) }) : '.');
   }
@@ -221,8 +241,9 @@ function renderResults() {
   }).join('');
 
   const o = N(S.from), cong = net.scenarios.some((s) => S.sc.includes(s.id) && s.nodeDelayHours?.[S.from]);
-  let lg = `<li><span class="ic" style="background:var(--mut)">${IC.dw}</span><span><b>${esc(t(o.type === 'city' ? 'pickup' : 'dwellRow'))} ${esc(nodeName(o))}</b><small>${esc(t(cong ? 'congNote' : 'dwellNote'))}</small></span><span class="r num">${fmtHours(R.dwellHours)}</span></li>`;
-  lg += SEL.legs.map((l, i) => `<li><span class="ic" style="background:${MODE_COL[l.mode]}">${IC[l.mode]}</span><span><b>${esc(nodeName(N(l.from), true))} → ${esc(nodeName(N(l.to), true))}</b><small>${esc(modeName(l.mode))} · ${fmtKm(l.distanceKm)}${l.via.length ? ` · ${esc(t('via'))} ${l.via.map((v) => esc(nodeName(N(v), true))).join(getLang() === 'ar' ? '، ' : ', ')}` : ''}</small></span><span class="r"><span class="num">${fmtHours(l.hours)}</span><br><small class="num">${fmtSar(l.costSar)}</small></span></li>`).join('');
+  let lg = `<li class="dw"><span class="ic" style="background:var(--mut)">${IC.dw}</span><span><b>${esc(t(o.type === 'city' ? 'pickup' : 'dwellRow'))} ${esc(nodeName(o))}</b><small>${esc(t(cong ? 'congNote' : 'dwellNote'))}</small></span><span class="r num">${fmtHours(R.dwellHours)}</span></li>`;
+  lg += SEL.legs.map((l) => `<li><details><summary><span class="ic" style="background:${MODE_COL[l.mode]}">${IC[l.mode]}</span><span><b>${esc(nodeName(N(l.from), true))} → ${esc(nodeName(N(l.to), true))}</b><small>${esc(modeName(l.mode))}<span class="chev">${esc(t('showDetails'))}</span></small></span><span class="r num">${fmtHours(l.hours)}</span></summary>
+    <dl><dt>${esc(t('distance'))}</dt><dd class="num">${fmtKm(l.distanceKm)}</dd><dt>${esc(t('cost'))}</dt><dd class="num">${fmtSar(l.costSar)}</dd><dt>CO₂</dt><dd class="num">${fmtCo2(l.co2Kg)}</dd>${l.via.length ? `<dt>${esc(t('via'))}</dt><dd>${l.via.map((v) => esc(nodeName(N(v), true))).join(getLang() === 'ar' ? '، ' : ', ')}</dd>` : ''}</dl></details></li>`).join('');
   lg += `<li class="tot"><span></span><span>${esc(t('total'))} · ${S.teu} TEU ${esc(textOf(net.cargo[S.cargo].name))}</span><span class="r"><span class="num">${fmtHours(SEL.totalHours)}</span><br><span class="num">${fmtSar(SEL.totalCostSar)}</span></span></li>`;
   $('#legs').innerHTML = lg;
 
@@ -373,7 +394,16 @@ $('#swap').addEventListener('click', () => { [S.from, S.to] = [S.to, S.from]; se
 $('#cargo').addEventListener('change', (e) => { S.cargo = e.target.value; sel = null; update(); });
 $('#teu').addEventListener('change', (e) => { const v = Math.round(+e.target.value); if (v >= 1 && v <= 5000) { S.teu = v; update(); } });
 $('#dwell').addEventListener('input', (e) => { S.dwell = +e.target.value; update(); });
-$('#scs').addEventListener('change', (e) => { const id = e.target.dataset.sc; if (!id) return; S.sc = e.target.checked ? [...S.sc, id] : S.sc.filter((x) => x !== id); sel = null; update(); });
+$('#scs').addEventListener('click', (e) => { const b = e.target.closest('[data-sc]'); if (!b) return; const id = b.dataset.sc; S.sc = S.sc.includes(id) ? S.sc.filter((x) => x !== id) : [...S.sc, id]; sel = null; update(); });
+$('#today').addEventListener('click', () => { S.sc = [...TODAY]; sel = null; update(); });
+const showTab = (tab) => { S.tab = tab; syncControls(); persist(); if (tab === 'trade') drawScatter(); };
+$('#tabs').addEventListener('click', (e) => { const b = e.target.closest('[data-tab]'); if (b) showTab(b.dataset.tab); });
+$('#tabs').addEventListener('keydown', (e) => {
+  if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+  const tabs = [...document.querySelectorAll('#tabs [data-tab]')], i = tabs.findIndex((b) => b.dataset.tab === S.tab);
+  const dir = (e.key === 'ArrowRight') === (getLang() !== 'ar') ? 1 : -1;
+  const next = tabs.at((i + dir + tabs.length) % tabs.length); showTab(next.dataset.tab); next.focus();
+});
 $('#tap').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) { S.tap = b.dataset.v; syncControls(); persist(); } });
 $('#reset').addEventListener('click', () => { S.sc = []; S.closed = []; sel = null; buildControls(); update(); });
 $('#opts').addEventListener('click', (e) => { const b = e.target.closest('.opt'); if (b) { sel = b.dataset.sig; SEL = allOpts().find((o) => o.signature === sel); render(); renderCompare(token); } });
@@ -387,7 +417,7 @@ $('#asm').addEventListener('change', (e) => {
   S.ov = { ...S.ov, [i.dataset.m]: { ...(S.ov[i.dataset.m] ?? {}), [i.dataset.p]: v } };
   update();
 });
-$('#asmReset').addEventListener('click', () => { S.ov = {}; update(); });
+$('#asmReset').addEventListener('click', () => { S.ov = {}; renderData(); update(); });
 $('#q').addEventListener('input', (e) => { query = e.target.value; fillPlaces(); });
 $('#theme').addEventListener('click', () => { S.theme = { auto: 'light', light: 'dark', dark: 'auto' }[S.theme] ?? 'auto'; applyTheme(); persist(); render(); });
 $('#realBtn').addEventListener('click', toggleReal);

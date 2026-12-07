@@ -84,3 +84,9 @@ test('identical routes share one card with combined labels', () => {
   assert.equal(new Set(sigs).size, sigs.length);
   assert.equal(r.options.flatMap((o) => o.labels).length, 3);
 });
+
+test('closing Hormuz removes the sea route into the Gulf', () => {
+  const r = planRoutes(net, { ...base, scenarios: ['hormuz'] });
+  for (const o of [...r.options, ...r.pareto]) assert.ok(!usesTag(o, 'hormuz'));
+  assert.ok(r.options.length > 0);
+});

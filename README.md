@@ -4,7 +4,7 @@
 
 **Live:** https://rolt-c.github.io/wasl/
 
-> Independent prototype — not affiliated with any government entity. Network and cost figures are illustrative; see [docs/sources.md](docs/sources.md).
+> Independent prototype — not affiliated with any government entity. Costs and emissions are sourced where marked and assumed elsewhere; see [docs/sources.md](docs/sources.md).
 
 ## The problem
 
@@ -14,6 +14,9 @@ Saudi Arabia is joining its seaports, dry ports, rail and logistics zones into o
 
 - Custom survey-chart map of the network (works offline), with the chosen route animated in magenta, plus an optional **Real map** view on OpenFreeMap tiles (MapLibre GL JS)
 - 26 places: 8 seaports, 3 dry ports (Riyadh, Sudair, Al-Kharj), 5 logistics zones (incl. Al-Khumrah, SPARK, Oxagon) and 10 cities, with a search box
+- **Sourced data (December 2026):** road and rail costs from published Saudi tariffs and quotes, CO₂ from GLEC Framework defaults, and the 2026 sea closures. Every model value shows whether it is sourced or assumed, with its link, in the Data & sources tab. Full write-up: `docs/sources.md`
+- Opens on today's conditions: Strait of Hormuz closed (since Feb 2026) and Bab el-Mandeb closed (since Sept 2026); one tap returns to normal
+- A calm layout: the map, the answer and three route cards up front; details, comparisons and sources one click away in tabs and expandable rows
 - Fastest, cheapest and lowest-CO₂ routes, merged into one card when they are the same route
 - Comparison with trucking the whole way, plus a one-sentence finding ("Rail saves SAR 56,917 and 67% CO₂…")
 - Route ledger: port dwell, every leg, totals; tap a leg on the map for its details
@@ -103,7 +106,7 @@ node --test tests/js/routing.test.mjs
 
 ## Limitations
 
-- Coordinates, corridors, speeds, costs and CO₂ factors are simplified assumptions, not operator data.
+- Coordinates, corridor shapes, speeds, coastal shipping costs and most handling charges are assumptions. Road and rail costs and all CO₂ factors are sourced (see the Data & sources tab).
 - No timetables, capacity limits, vessel schedules or customs rules: a leg is available whenever it is open.
 - The schema is created with `EnsureCreated`. For real schema changes, switch to EF migrations (`dotnet ef migrations add InitialCreate -p src/Wasl.Api`).
 

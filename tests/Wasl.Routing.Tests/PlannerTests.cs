@@ -57,6 +57,14 @@ public class PlannerTests
     }
 
     [TestMethod]
+    public void Hormuz_RemovesTheSeaRouteIntoTheGulf()
+    {
+        var r = Plan(Base with { Scenarios = ["hormuz"] });
+        Assert.IsTrue(r.Options.Count > 0);
+        foreach (var o in r.Options.Concat(r.Pareto)) Assert.IsFalse(UsesTag(o, "hormuz"));
+    }
+
+    [TestMethod]
     public void Legs_AddUpToTotals()
     {
         var r = Plan(Base with { Scenarios = ["landbridge"] });
