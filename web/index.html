@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Wasl route planner</title>
+<meta name="claude:search" content="Wasl is an interactive multimodal freight route planner prototype for Saudi Arabia. Pick an origin, destination, cargo type and container count to compare the fastest, cheapest and lowest-carbon routes across truck, rail and sea on a drawn survey-style map, with disruption scenarios, a time-cost scatter, scenario comparison and an Arabic interface.">
+<meta name="description" content="Compare truck, rail and sea freight routes across Saudi Arabia by time, cost and CO₂, with disruption scenarios. Independent prototype.">
+<!-- Set this to your deployed Wasl.Api base URL to use the server engine. Empty = in-browser engine only. -->
+<meta name="wasl-api" content="">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;800&family=IBM+Plex+Sans+Arabic:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+
+<header class="top">
+  <div>
+    <h1><span data-t="title">Wasl</span> <span class="sub">· <span data-t="subtitle">multimodal route planner</span></span></h1>
+    <p data-t="lede">Compare truck, rail and sea routes between Saudi seaports, dry ports, logistics zones and major cities, ranked by time, cost and CO₂, with disruption scenarios.</p>
+  </div>
+  <div class="topr">
+    <button class="pillbtn" id="lang" type="button" data-t="lang">العربية</button>
+    <span class="tag" id="engine" data-t="engineLocal">Engine: in your browser</span>
+  </div>
+  <p class="tag wide" data-t="pill">Independent prototype — not affiliated with any government entity. Network and cost figures are illustrative.</p>
+</header>
+
+<main class="app">
+  <div class="mapw" id="mapw">
+    <svg id="map" role="group" aria-label="Freight network map"></svg>
+    <div class="mhint" id="mhint"></div>
+    <div class="legend" aria-hidden="true">
+      <span><i style="border-color:var(--br)"></i><span data-t="road">Road</span></span>
+      <span><i style="border-color:var(--rl);border-top-style:dashed"></i><span data-t="rail">Rail</span></span>
+      <span><i style="border-color:var(--sl);border-top-style:dotted"></i><span data-t="sea">Sea lane</span></span>
+      <span><i style="border-color:var(--mg)"></i><span data-t="yourRoute">Your route</span></span>
+    </div>
+    <div class="pop" id="pop" role="dialog" hidden></div>
+  </div>
+
+  <section class="ctl" aria-label="Route inputs">
+    <div class="r2">
+      <label class="f"><span data-t="from">From</span><select id="from"></select></label>
+      <label class="f"><span data-t="to">To</span><select id="to"></select></label>
+    </div>
+    <button class="lnk" id="swap" type="button" data-t="swap">Swap from and to</button>
+    <div class="r2">
+      <label class="f"><span data-t="cargo">Cargo</span><select id="cargo"></select></label>
+      <label class="f"><span data-t="teu">Containers (TEU)</span><input id="teu" type="number" min="1" max="5000" inputmode="numeric"></label>
+    </div>
+    <label class="f"><span><span data-t="dwell">Port dwell &amp; customs at origin</span>: <b class="num" id="dwv"></b></span><input id="dwell" type="range" min="0" max="120" step="6"></label>
+    <fieldset id="scs"><legend data-t="scenarios">Scenarios</legend></fieldset>
+    <div class="f"><span data-t="mapTap">Map tap</span>
+      <div class="seg" id="tap" role="group">
+        <button type="button" data-v="from" data-t="setFrom">Set from</button><button type="button" data-v="to" data-t="setTo">Set to</button><button type="button" data-v="close" data-t="closeNode">Close node</button>
+      </div>
+    </div>
+    <button class="lnk" id="reset" type="button" data-t="reset">Reset scenarios and closures</button>
+  </section>
+</main>
+
+<section class="res" aria-live="polite">
+  <h2 class="ins" id="ins"></h2>
+  <div id="warn"></div>
+  <div class="opts" id="opts"></div>
+  <div class="two">
+    <div class="card"><h3 data-t="ledger">Route ledger</h3><ul class="legs" id="legs"></ul></div>
+    <div class="card"><h3 data-t="vsTruck">Against trucking the whole way</h3><div class="bars" id="bars"></div></div>
+  </div>
+  <div class="two">
+    <div class="card"><h3 data-t="scatter">Time against cost</h3><p class="note" data-t="scatterNote"></p><div class="fig" id="scw"><svg id="scatter" role="img" aria-label="Scatter of route time against cost"></svg></div></div>
+    <div class="card"><h3 data-t="compare">Scenario compare</h3>
+      <label class="f"><span data-t="compareWith">Compare the current plan with</span><select id="cmpSel"></select></label>
+      <div id="cmp"></div>
+    </div>
+  </div>
+  <div class="act">
+    <button class="btn" id="copy" type="button" data-t="copy">Copy summary</button>
+    <button class="btn g" id="share" type="button" data-t="share">Copy share link</button>
+    <button class="btn g" id="png" type="button" data-t="png">Export PNG</button>
+    <button class="btn g" id="pdf" type="button" data-t="pdf">Print / PDF</button>
+    <button class="btn g" id="save" type="button" data-t="saveApi" hidden>Save &amp; get short link</button>
+    <span class="note" id="msg"></span>
+  </div>
+  <textarea id="cpbox" hidden aria-label="Text to copy"></textarea>
+  <details class="card" id="asmBox">
+    <summary data-t="assumptions">Model assumptions</summary>
+    <p class="note" data-t="asmNote"></p>
+    <div class="scroll"><table id="asm"></table></div>
+    <button class="lnk" id="asmReset" type="button" data-t="resetAsm">Reset to defaults</button>
+  </details>
+</section>
+
+<footer class="foot"><span>Wasl · <a href="https://github.com/Rolt-c/wasl">Source on GitHub</a> · Built by <a href="https://rolt-c.github.io/">Alwaleed</a></span></footer>
+
+<script type="module" src="js/ui.js"></script>
+</body>
+</html>
