@@ -1,3 +1,4 @@
+using Microsoft.VisualStudio.TestTools.UnitTesting;
 using Wasl.Routing;
 
 namespace Wasl.Routing.Tests;
